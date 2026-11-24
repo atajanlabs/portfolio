@@ -3,6 +3,7 @@ import type { FormEvent, ReactNode } from "react";
 import Orbit from "./Orbit";
 import { ContactLinks } from "./ContactLinks";
 import { Logo } from "./Logo";
+import { AnalyticsConsent, trackInquiry } from "./AnalyticsConsent";
 import { fallbackDocument } from "./portfolio-data";
 import {
   adminOrigin,
@@ -351,6 +352,7 @@ function Contact({
       const result = await response.json();
       if (result?.success !== true) throw new Error("Inquiry not confirmed");
       setState("success");
+      trackInquiry();
       form.reset();
       submission.current = crypto.randomUUID();
       submittedPayload.current = null;
@@ -1458,6 +1460,7 @@ export default function App() {
           </p>
         )}
       </footer>
+      <AnalyticsConsent siteKey={import.meta.env.VITE_POSTHOG_KEY} host={import.meta.env.VITE_POSTHOG_HOST} locale={locale} disabled={preview} routeKey={routeProjectSlug ? `/projects/${routeProjectSlug}` : legalSlug ? `/legal/${legalSlug}` : "/"} />
     </>
   );
 }
