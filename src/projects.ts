@@ -38,15 +38,36 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: "Carberk",
-    type: { ru: "Android-приложение · маркетплейс", en: "Android app · marketplace" },
+    title: "Tayyn Hyzmat",
+    type: { ru: "Android-приложение", en: "Android app" },
     inProgress: true,
     description: {
-      ru: "Маркетплейс автомобилей для Туркменистана: мобильное приложение, API, панель модерации и фоновые задачи. Интерфейс на русском, туркменском и английском.",
-      en: "A car marketplace for Turkmenistan: mobile app, API, moderation panel and background workers. Russian, Turkmen and English interfaces.",
+      ru: "Мобильное приложение с собственным API, панелью модерации и фоновыми задачами. Интерфейс на русском, туркменском и английском.",
+      en: "A mobile app with its own API, moderation panel and background workers. Russian, Turkmen and English interfaces.",
     },
     stack: ["React Native", "Expo", "NestJS", "PostgreSQL", "TypeScript"],
-    links: [{ label: "GitHub", url: "https://github.com/Carberk/carberk" }],
+  },
+  {
+    title: "Asuda Dunya",
+    type: { ru: "CRM · внутренний портал · почта", en: "CRM · internal portal · email" },
+    description: {
+      ru: "CRM-система, внутренний портал для сотрудников и корпоративная почта для международной логистической компании «Асуда Дунья».",
+      en: "A CRM system, an internal staff portal and corporate email for Asuda Dunya, an international logistics company.",
+    },
+    stack: [],
+    image: "/projects/asuda-dunya.jpg",
+    links: [{ label: "asudadunya.com", url: "https://asudadunya.com" }],
+  },
+  {
+    title: "TagStyle",
+    type: { ru: "Интернет-магазин · доработка", en: "Online store · improvements" },
+    description: {
+      ru: "Доработка сайта магазина пришивных бирок и наклеек для одежды. Заказ с Kwork.",
+      en: "Improvements to an online store for sew-in clothing labels and stickers. A Kwork client project.",
+    },
+    stack: [],
+    image: "/projects/tagstyle.jpg",
+    links: [{ label: "tagstyle.ru", url: "https://tagstyle.ru" }],
   },
   {
     title: "Atajan Labs",
@@ -56,7 +77,7 @@ export const projects: Project[] = [
       en: "A services platform: Telegram bot with catalog, orders, support and Stars payments, a protected admin panel and a shared backend with role-based access.",
     },
     stack: ["NestJS", "Next.js", "PostgreSQL", "Redis", "Docker"],
-    links: [{ label: "Сайт", url: "https://labs.atajan.org" }],
+    links: [{ label: "labs.atajan.org", url: "https://labs.atajan.org" }],
   },
 
   /* ШАБЛОН: скопируй, убери /* и *\/ вокруг, заполни.

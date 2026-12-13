@@ -5,7 +5,10 @@ export const profile = {
   email: "wolkannaberdiyew@gmail.com",
   github: "https://github.com/w01kn3w",
   instagram: "https://www.instagram.com/annaberdi_yev/",
-  whatsapp: "https://wa.me/8613521004012",
+  phone: "+99361581860",
+  phoneDisplay: "+993 61 58 18 60",
+  whatsapp: "https://wa.me/99361581860",
+  telegram: "https://t.me/annaberdi_yev",
   source: "https://github.com/w01kn3w/portfolio",
 };
 
@@ -30,10 +33,11 @@ export const copy = {
   ru: {
     nav: { work: "Работы", about: "Обо мне", contact: "Контакт" },
     prompt: "whoami",
-    role: "Full-stack разработчик",
+    role: "Full-stack разработчик · 4 года опыта",
+    location: "Ашхабад, Туркменистан",
     lead: "Делаю мобильные приложения, бэкенды и веб-системы целиком: от схемы базы данных до интерфейса и деплоя на сервер.",
     now: "сейчас",
-    nowText: "разрабатываю Carberk, Android-приложение",
+    nowText: "разрабатываю Tayyn Hyzmat, Android-приложение",
     ctaWork: "Смотреть работы",
     ctaContact: "Написать мне",
     workTitle: "Работы",
@@ -55,7 +59,7 @@ export const copy = {
     ],
     aboutTitle: "Обо мне",
     about:
-      "Я Atajan. Мне интересно доводить продукт до конца самому: спроектировать данные, написать API, собрать интерфейс и выкатить всё на сервер. Беру проекты целиком или подключаюсь к команде.",
+      "Я Atajan, full-stack разработчик из Ашхабада, пишу код 4 года. Мне интересно доводить продукт до конца самому: спроектировать данные, написать API, собрать интерфейс и выкатить всё на сервер. Беру проекты целиком или подключаюсь к команде.",
     contactTitle: "Есть задача?",
     contactText: "Расскажите о проекте в паре строк, и обсудим детали.",
     copy: "Копировать",
@@ -65,10 +69,11 @@ export const copy = {
   en: {
     nav: { work: "Work", about: "About", contact: "Contact" },
     prompt: "whoami",
-    role: "Full-stack developer",
+    role: "Full-stack developer · 4 years",
+    location: "Ashgabat, Turkmenistan",
     lead: "I build mobile apps, backends and web systems end to end: from the database schema to the interface and the server deploy.",
     now: "now",
-    nowText: "building Carberk, an Android app",
+    nowText: "building Tayyn Hyzmat, an Android app",
     ctaWork: "See the work",
     ctaContact: "Get in touch",
     workTitle: "Work",
@@ -90,7 +95,7 @@ export const copy = {
     ],
     aboutTitle: "About",
     about:
-      "I'm Atajan. I like owning a product from start to finish: design the data, write the API, build the interface and ship it to a server. I take on whole projects or join an existing team.",
+      "I'm Atajan, a full-stack developer from Ashgabat with 4 years of experience. I like owning a product from start to finish: design the data, write the API, build the interface and ship it to a server. I take on whole projects or join an existing team.",
     contactTitle: "Got a project?",
     contactText: "Tell me about it in a couple of lines and we'll take it from there.",
     copy: "Copy",

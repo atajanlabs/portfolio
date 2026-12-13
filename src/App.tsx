@@ -77,11 +77,13 @@ function ProjectRow({
         </div>
         <h3>{project.title}</h3>
         <p>{pick(project.description, lang)}</p>
-        <ul className="chips mono" aria-label="Stack">
-          {project.stack.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
+        {project.stack.length > 0 && (
+          <ul className="chips mono" aria-label="Stack">
+            {project.stack.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
         {project.links && project.links.length > 0 && (
           <div className="project-links">
             {project.links.map((link) => (
@@ -173,7 +175,9 @@ export default function App() {
               {profile.name}
               <span className="accent">.</span>
             </h1>
-            <p className="role mono">{t.role}</p>
+            <p className="role mono">
+              {t.role} <span className="muted">· {t.location}</span>
+            </p>
             <p className="lead">{t.lead}</p>
             <p className="now mono">
               <i aria-hidden="true" />
@@ -244,10 +248,16 @@ export default function App() {
           <p className="contact-text" data-reveal>
             {t.contactText}
           </p>
+          <a className="phone mono" href={`tel:${profile.phone}`} data-reveal>
+            {profile.phoneDisplay}
+          </a>
           <div className="contact-links mono" data-reveal>
             <button type="button" onClick={copyEmail}>
               {copied ? t.copied : t.copy}
             </button>
+            <a href={profile.telegram} target="_blank" rel="noreferrer">
+              Telegram <Arrow />
+            </a>
             <a href={profile.whatsapp} target="_blank" rel="noreferrer">
               WhatsApp <Arrow />
             </a>
