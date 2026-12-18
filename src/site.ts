@@ -27,11 +27,55 @@ export const stack = [
   "Git",
 ];
 
-export type Lang = "ru" | "en";
+export type Lang = "ru" | "tk" | "en";
+
+/** Подписи на переключателе языка. "tk" — код туркменского языка, на кнопке пишем TM. */
+export const langLabel: Record<Lang, string> = { ru: "ru", tk: "tm", en: "en" };
+
+/*
+  УСЛУГИ И ЦЕНЫ (блок «Услуги» на сайте)
+  ======================================
+  Цена «от» задаётся в долларах (usd). На русской и английской версиях показываются доллары,
+  на туркменской — манаты по курсу USD_TO_TMT (1 $ = 20 манат), считается автоматически.
+  days: минимальный срок в днях (null = «обсуждаем»). monthly: true для оплаты каждый месяц.
+  negotiable: true — рядом с ценой пишется «по договору».
+  Чтобы добавить услугу: добавь id в OfferId, цену сюда и тексты в offers для всех трёх языков.
+*/
+export const USD_TO_TMT = 20;
+
+export type OfferId =
+  | "landing"
+  | "business"
+  | "store"
+  | "webapp"
+  | "mobile"
+  | "improve"
+  | "support";
+
+export const offerPrices: Record<
+  OfferId,
+  { usd: number | null; days: number | null; monthly?: boolean; negotiable?: boolean }
+> = {
+  landing: { usd: 200, days: null },
+  business: { usd: 400, days: null },
+  store: { usd: 550, days: null, negotiable: true },
+  webapp: { usd: 550, days: null },
+  mobile: { usd: 550, days: null, negotiable: true },
+  improve: { usd: 100, days: null },
+  support: { usd: 50, days: null, monthly: true },
+};
+
+/** Тексты услуги на одном языке. Цены не здесь, а в offerPrices выше. */
+export interface Offer {
+  id: OfferId;
+  title: string;
+  text: string;
+  includes: string[];
+}
 
 export const copy = {
   ru: {
-    nav: { work: "Работы", about: "Обо мне", contact: "Контакт" },
+    nav: { work: "Работы", services: "Услуги", about: "Обо мне", contact: "Контакт" },
     prompt: "whoami",
     role: "Full-stack разработчик · 4 года опыта",
     location: "Ашхабад, Туркменистан",
@@ -57,6 +101,79 @@ export const copy = {
         text: "Сайты, CRM и админ-панели, Telegram-боты, настройка серверов и деплой.",
       },
     ],
+    servicesTitle: "Услуги",
+    servicesLead:
+      "Что можно заказать. Точную стоимость и сроки назову после короткого разговора о задаче.",
+    priceLabel: "Стоимость",
+    timeLabel: "Срок",
+    priceEmpty: "по запросу",
+    timeEmpty: "обсуждаем",
+    monthly: "ежемесячно",
+    negotiable: "по договору",
+    offers: [
+      {
+        id: "landing",
+        title: "Лендинг",
+        text: "Одна страница о вашем бизнесе или акции: что предлагаете, цены, контакты и кнопка заявки.",
+        includes: ["Адаптив под телефон", "Кнопки WhatsApp и Telegram", "Подключение домена"],
+      },
+      {
+        id: "business",
+        title: "Многостраничный сайт",
+        text: "Несколько страниц: о компании, услуги, работы и контакты. На русском, туркменском и английском, если нужно.",
+        includes: ["Несколько языков", "Карта и контакты", "Форма заявки"],
+      },
+      {
+        id: "store",
+        title: "Интернет-магазин или каталог",
+        text: "Товары с ценами и фото, корзина или заявка, панель, где вы сами меняете ассортимент.",
+        includes: ["Админ-панель", "Заказы в Telegram", "Поиск и фильтры"],
+      },
+      {
+        id: "webapp",
+        title: "Веб-приложение или система с админкой",
+        text: "CRM, учёт заявок и клиентов, панели для сотрудников, Telegram-боты для заказов.",
+        includes: ["Роли и доступы", "Интеграции", "Настройка сервера"],
+      },
+      {
+        id: "mobile",
+        title: "Мобильное приложение",
+        text: "Android и iOS на React Native с собственным бэкендом и панелью управления.",
+        includes: ["Android и iOS", "API и база данных", "Публикация в магазинах"],
+      },
+      {
+        id: "improve",
+        title: "Доработка сайта",
+        text: "Исправлю ошибки, ускорю загрузку, добавлю разделы или новый язык на уже готовый сайт.",
+        includes: ["Исправление ошибок", "Скорость загрузки", "Новые разделы"],
+      },
+      {
+        id: "support",
+        title: "Поддержка",
+        text: "Слежу, чтобы сайт работал, обновляю тексты и цены, делаю мелкие правки каждый месяц.",
+        includes: ["Резервные копии", "Мелкие правки", "Обновление контента"],
+      },
+    ] satisfies Offer[],
+    processTitle: "Как я работаю",
+    process: [
+      {
+        title: "Разговор",
+        text: "Вы рассказываете о задаче, я задаю вопросы и предлагаю решение.",
+      },
+      {
+        title: "Оценка",
+        text: "Называю стоимость, срок и что входит в работу. Договариваемся об условиях.",
+      },
+      {
+        title: "Разработка",
+        text: "Показываю промежуточные результаты, вы вносите правки по ходу.",
+      },
+      {
+        title: "Запуск",
+        text: "Выкладываю на сервер или в магазин приложений и помогаю после запуска.",
+      },
+    ],
+    // TODO(Atajan): если хочешь, добавь сюда условия оплаты (предоплата, этапы) и поддержку после запуска.
     aboutTitle: "Обо мне",
     about:
       "Я Atajan, full-stack разработчик из Ашхабада, пишу код 4 года. Мне интересно доводить продукт до конца самому: спроектировать данные, написать API, собрать интерфейс и выкатить всё на сервер. Беру проекты целиком или подключаюсь к команде.",
@@ -66,8 +183,117 @@ export const copy = {
     copied: "Скопировано",
     source: "Исходный код",
   },
+  // TODO(Atajan): туркменский перевод сделан мной, проверь и поправь формулировки.
+  tk: {
+    nav: { work: "Işler", services: "Hyzmatlar", about: "Men barada", contact: "Aragatnaşyk" },
+    prompt: "whoami",
+    role: "Full-stack programmist · 4 ýyl tejribe",
+    location: "Aşgabat, Türkmenistan",
+    lead: "Mobil programmalary, backend we web ulgamlary doly döredýärin: maglumat bazasynyň shemasyndan interfeýse we serwere ýerleşdirmäge çenli.",
+    now: "häzir",
+    nowText: "Tayyn Hyzmat Android programmasyny işläp düzýärin",
+    ctaWork: "Işlerime seret",
+    ctaContact: "Maňa ýaz",
+    workTitle: "Işler",
+    inProgress: "işlenilýär",
+    doTitle: "Näme edýärin",
+    services: [
+      {
+        title: "Mobil programmalar",
+        text: "React Native we Expo-da Android we iOS, umumy kod we düzgünli arhitektura.",
+      },
+      {
+        title: "Backend we API",
+        text: "NestJS, PostgreSQL, Redis, awtorizasiýa, nobatlar, tölegler we integrasiýalar.",
+      },
+      {
+        title: "Web we awtomatizasiýa",
+        text: "Saýtlar, CRM we admin panelleri, Telegram botlar, serweri sazlamak we ýerleşdirmek.",
+      },
+    ],
+    servicesTitle: "Hyzmatlar",
+    servicesLead:
+      "Näme sargyt edip bolýar. Takyk bahasyny we möhletini iş barada gysgaça gürrüňdeşlikden soň aýdaryn.",
+    priceLabel: "Bahasy",
+    timeLabel: "Möhleti",
+    priceEmpty: "soraga görä",
+    timeEmpty: "ylalaşylýar",
+    monthly: "her aý",
+    negotiable: "ylalaşyk boýunça",
+    offers: [
+      {
+        id: "landing",
+        title: "Lending",
+        text: "Biznesiňiz ýa-da aksiýa barada bir sahypa: näme hödürleýändigiňiz, bahalar, aragatnaşyk we arza düwmesi.",
+        includes: ["Telefona uýgunlaşdyrylan", "WhatsApp we Telegram düwmeleri", "Domeni birikdirmek"],
+      },
+      {
+        id: "business",
+        title: "Köp sahypaly saýt",
+        text: "Birnäçe sahypa: kompaniýa, hyzmatlar, işler we aragatnaşyk. Gerek bolsa rus, türkmen we iňlis dillerinde.",
+        includes: ["Birnäçe dil", "Karta we aragatnaşyk", "Arza formasy"],
+      },
+      {
+        id: "store",
+        title: "Onlaýn dükan ýa-da katalog",
+        text: "Bahalary we suratlary bilen harytlar, sebet ýa-da arza, harytlary özüňiz üýtgedip bilýän panel.",
+        includes: ["Admin panel", "Sargytlar Telegrama", "Gözleg we süzgüçler"],
+      },
+      {
+        id: "webapp",
+        title: "Web programma ýa-da admin panelli ulgam",
+        text: "CRM, arzalaryň we müşderileriň hasaby, işgärler üçin paneller, sargyt üçin Telegram-botlar.",
+        includes: ["Rollar we rugsatlar", "Integrasiýalar", "Serweri sazlamak"],
+      },
+      {
+        id: "mobile",
+        title: "Mobil programma",
+        text: "Öz backendi we dolandyryş paneli bilen React Native-de Android we iOS.",
+        includes: ["Android we iOS", "API we maglumat bazasy", "Dükanlarda çap etmek"],
+      },
+      {
+        id: "improve",
+        title: "Saýty kämilleşdirmek",
+        text: "Taýýar saýtdaky ýalňyşlary düzedýärin, ýüklenişini çaltlandyrýaryn, täze bölümler ýa-da dil goşýaryn.",
+        includes: ["Ýalňyşlary düzetmek", "Ýüklenme tizligi", "Täze bölümler"],
+      },
+      {
+        id: "support",
+        title: "Goldaw",
+        text: "Saýtyň işleýşine gözegçilik edýärin, tekstleri we bahalary täzeleýärin, her aý ownuk düzedişler girizýärin.",
+        includes: ["Ätiýaçlyk nusgalar", "Ownuk düzedişler", "Mazmuny täzelemek"],
+      },
+    ] satisfies Offer[],
+    processTitle: "Nähili işleýärin",
+    process: [
+      {
+        title: "Gürrüňdeşlik",
+        text: "Siz meseläňiz barada aýdýarsyňyz, men soraglar berýärin we çözgüt teklip edýärin.",
+      },
+      {
+        title: "Baha",
+        text: "Bahasyny, möhletini we işe näme girýändigini aýdýaryn. Şertleri ylalaşýarys.",
+      },
+      {
+        title: "Işläp düzmek",
+        text: "Aralyk netijeleri görkezýärin, siz ýol ugruna düzediş girizýärsiňiz.",
+      },
+      {
+        title: "Işe girizmek",
+        text: "Serwere ýa-da programmalar dükanyna ýerleşdirýärin we soňra-da kömek edýärin.",
+      },
+    ],
+    aboutTitle: "Men barada",
+    about:
+      "Men Atajan, Aşgabatdan full-stack programmist, 4 ýyl bäri kod ýazýaryn. Önümi başdan ahyryna çenli özüm alyp barmagy halaýaryn: maglumatlary taslamak, API ýazmak, interfeýsi ýygnamak we hemmesini serwere çykarmak. Taslamalary doly alýaryn ýa-da topara goşulýaryn.",
+    contactTitle: "Taslamaňyz barmy?",
+    contactText: "Taslamaňyz barada iki-üç setirde aýdyň, jikme-jikliklerini ara alyp maslahatlaşarys.",
+    copy: "Göçürmek",
+    copied: "Göçürildi",
+    source: "Çeşme kody",
+  },
   en: {
-    nav: { work: "Work", about: "About", contact: "Contact" },
+    nav: { work: "Work", services: "Services", about: "About", contact: "Contact" },
     prompt: "whoami",
     role: "Full-stack developer · 4 years",
     location: "Ashgabat, Turkmenistan",
@@ -91,6 +317,78 @@ export const copy = {
       {
         title: "Web & automation",
         text: "Websites, CRMs and admin panels, Telegram bots, server setup and deployment.",
+      },
+    ],
+    servicesTitle: "Services",
+    servicesLead:
+      "What you can order. I'll give an exact price and timeline after a short talk about the task.",
+    priceLabel: "Price",
+    timeLabel: "Timeline",
+    priceEmpty: "on request",
+    timeEmpty: "to discuss",
+    monthly: "monthly",
+    negotiable: "negotiable",
+    offers: [
+      {
+        id: "landing",
+        title: "Landing page",
+        text: "One page about your business or offer: what you sell, prices, contacts and an order button.",
+        includes: ["Mobile-friendly", "WhatsApp and Telegram buttons", "Domain setup"],
+      },
+      {
+        id: "business",
+        title: "Multi-page website",
+        text: "Several pages: company, services, work and contacts. In Russian, Turkmen and English if needed.",
+        includes: ["Several languages", "Map and contacts", "Inquiry form"],
+      },
+      {
+        id: "store",
+        title: "Online store or catalog",
+        text: "Products with prices and photos, cart or order form, and a panel to manage it yourself.",
+        includes: ["Admin panel", "Orders to Telegram", "Search and filters"],
+      },
+      {
+        id: "webapp",
+        title: "Web app or system with admin panel",
+        text: "CRMs, lead and client tracking, staff panels, Telegram bots for orders.",
+        includes: ["Roles and access", "Integrations", "Server setup"],
+      },
+      {
+        id: "mobile",
+        title: "Mobile app",
+        text: "Android and iOS with React Native, with its own backend and admin panel.",
+        includes: ["Android and iOS", "API and database", "Store publishing"],
+      },
+      {
+        id: "improve",
+        title: "Website improvements",
+        text: "I fix bugs, speed up loading, add sections or a new language to an existing site.",
+        includes: ["Bug fixes", "Load speed", "New sections"],
+      },
+      {
+        id: "support",
+        title: "Support",
+        text: "I keep the site running, update texts and prices and make small changes every month.",
+        includes: ["Backups", "Small changes", "Content updates"],
+      },
+    ] satisfies Offer[],
+    processTitle: "How I work",
+    process: [
+      {
+        title: "Talk",
+        text: "You tell me about the task, I ask questions and suggest a solution.",
+      },
+      {
+        title: "Estimate",
+        text: "I name the price, timeline and scope. We agree on terms.",
+      },
+      {
+        title: "Build",
+        text: "I show progress along the way and you give feedback as we go.",
+      },
+      {
+        title: "Launch",
+        text: "I deploy to a server or app store and help after launch.",
       },
     ],
     aboutTitle: "About",
