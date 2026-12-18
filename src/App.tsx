@@ -37,9 +37,11 @@ function formatPrice(id: OfferId, lang: Lang): string | null {
   const amount = lang === "tk" ? p.usd * USD_TO_TMT : p.usd;
   const n = amount.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
   const perMonth = p.monthly ? { ru: " / мес", tk: " / aý", en: " / mo" }[lang] : "";
-  if (lang === "tk") return `${n} manatdan${perMonth}`;
-  if (lang === "en") return `from $${n}${perMonth}`;
-  return `от $${n}${perMonth}`;
+  // «по договору»: окончательная цена оговаривается отдельно
+  const note = p.negotiable ? `, ${copy[lang].negotiable}` : "";
+  if (lang === "tk") return `${n} manatdan${perMonth}${note}`;
+  if (lang === "en") return `from $${n}${perMonth}${note}`;
+  return `от $${n}${perMonth}${note}`;
 }
 
 // Срок «от N дней». Для ежемесячных услуг вместо срока пишем «ежемесячно».

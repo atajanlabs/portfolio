@@ -38,20 +38,29 @@ export const langLabel: Record<Lang, string> = { ru: "ru", tk: "tm", en: "en" };
   Цена «от» задаётся в долларах (usd). На русской и английской версиях показываются доллары,
   на туркменской — манаты по курсу USD_TO_TMT (1 $ = 20 манат), считается автоматически.
   days: минимальный срок в днях (null = «обсуждаем»). monthly: true для оплаты каждый месяц.
-  Чтобы добавить услугу (например, интернет-магазин или мобильное приложение):
-  добавь id в OfferId, цену сюда и тексты в offers для всех трёх языков.
+  negotiable: true — рядом с ценой пишется «по договору».
+  Чтобы добавить услугу: добавь id в OfferId, цену сюда и тексты в offers для всех трёх языков.
 */
 export const USD_TO_TMT = 20;
 
-export type OfferId = "landing" | "business" | "webapp" | "improve" | "support";
+export type OfferId =
+  | "landing"
+  | "business"
+  | "store"
+  | "webapp"
+  | "mobile"
+  | "improve"
+  | "support";
 
 export const offerPrices: Record<
   OfferId,
-  { usd: number | null; days: number | null; monthly?: boolean }
+  { usd: number | null; days: number | null; monthly?: boolean; negotiable?: boolean }
 > = {
   landing: { usd: 200, days: null },
   business: { usd: 400, days: null },
+  store: { usd: 550, days: null, negotiable: true },
   webapp: { usd: 550, days: null },
+  mobile: { usd: 550, days: null, negotiable: true },
   improve: { usd: 100, days: null },
   support: { usd: 50, days: null, monthly: true },
 };
@@ -100,6 +109,7 @@ export const copy = {
     priceEmpty: "по запросу",
     timeEmpty: "обсуждаем",
     monthly: "ежемесячно",
+    negotiable: "по договору",
     offers: [
       {
         id: "landing",
@@ -114,10 +124,22 @@ export const copy = {
         includes: ["Несколько языков", "Карта и контакты", "Форма заявки"],
       },
       {
+        id: "store",
+        title: "Интернет-магазин или каталог",
+        text: "Товары с ценами и фото, корзина или заявка, панель, где вы сами меняете ассортимент.",
+        includes: ["Админ-панель", "Заказы в Telegram", "Поиск и фильтры"],
+      },
+      {
         id: "webapp",
         title: "Веб-приложение или система с админкой",
         text: "CRM, учёт заявок и клиентов, панели для сотрудников, Telegram-боты для заказов.",
         includes: ["Роли и доступы", "Интеграции", "Настройка сервера"],
+      },
+      {
+        id: "mobile",
+        title: "Мобильное приложение",
+        text: "Android и iOS на React Native с собственным бэкендом и панелью управления.",
+        includes: ["Android и iOS", "API и база данных", "Публикация в магазинах"],
       },
       {
         id: "improve",
@@ -197,6 +219,7 @@ export const copy = {
     priceEmpty: "soraga görä",
     timeEmpty: "ylalaşylýar",
     monthly: "her aý",
+    negotiable: "ylalaşyk boýunça",
     offers: [
       {
         id: "landing",
@@ -211,10 +234,22 @@ export const copy = {
         includes: ["Birnäçe dil", "Karta we aragatnaşyk", "Arza formasy"],
       },
       {
+        id: "store",
+        title: "Onlaýn dükan ýa-da katalog",
+        text: "Bahalary we suratlary bilen harytlar, sebet ýa-da arza, harytlary özüňiz üýtgedip bilýän panel.",
+        includes: ["Admin panel", "Sargytlar Telegrama", "Gözleg we süzgüçler"],
+      },
+      {
         id: "webapp",
         title: "Web programma ýa-da admin panelli ulgam",
         text: "CRM, arzalaryň we müşderileriň hasaby, işgärler üçin paneller, sargyt üçin Telegram-botlar.",
         includes: ["Rollar we rugsatlar", "Integrasiýalar", "Serweri sazlamak"],
+      },
+      {
+        id: "mobile",
+        title: "Mobil programma",
+        text: "Öz backendi we dolandyryş paneli bilen React Native-de Android we iOS.",
+        includes: ["Android we iOS", "API we maglumat bazasy", "Dükanlarda çap etmek"],
       },
       {
         id: "improve",
@@ -292,6 +327,7 @@ export const copy = {
     priceEmpty: "on request",
     timeEmpty: "to discuss",
     monthly: "monthly",
+    negotiable: "negotiable",
     offers: [
       {
         id: "landing",
@@ -306,10 +342,22 @@ export const copy = {
         includes: ["Several languages", "Map and contacts", "Inquiry form"],
       },
       {
+        id: "store",
+        title: "Online store or catalog",
+        text: "Products with prices and photos, cart or order form, and a panel to manage it yourself.",
+        includes: ["Admin panel", "Orders to Telegram", "Search and filters"],
+      },
+      {
         id: "webapp",
         title: "Web app or system with admin panel",
         text: "CRMs, lead and client tracking, staff panels, Telegram bots for orders.",
         includes: ["Roles and access", "Integrations", "Server setup"],
+      },
+      {
+        id: "mobile",
+        title: "Mobile app",
+        text: "Android and iOS with React Native, with its own backend and admin panel.",
+        includes: ["Android and iOS", "API and database", "Store publishing"],
       },
       {
         id: "improve",
