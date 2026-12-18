@@ -26,6 +26,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 96px; /* заголовки разделов не прячутся под фиксированной шапкой */
   -webkit-text-size-adjust: 100%;
 }
 
@@ -140,6 +141,26 @@ a:hover .arrow {
   gap: 24px;
   padding: 18px var(--pad);
   background: linear-gradient(var(--bg) 30%, transparent);
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s,
+    padding 0.25s;
+}
+
+/* после прокрутки: плотный фон, чтобы текст страницы не просвечивал сквозь меню */
+.topbar.is-scrolled {
+  background: rgba(12, 13, 15, 0.92);
+  border-bottom-color: var(--line);
+  padding-block: 12px;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .topbar.is-scrolled {
+    background: rgba(12, 13, 15, 0.78);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
 }
 
 .brand {
@@ -444,10 +465,22 @@ a:hover .arrow {
     var(--bg-2);
 }
 
+.cover-fallback {
+  align-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px;
+}
+
 .cover-fallback span {
   font-size: clamp(2rem, 5vw, 3.8rem);
   font-weight: 700;
   letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.cover-fallback small {
+  color: var(--muted);
 }
 
 .project-meta {
@@ -555,6 +588,114 @@ a:hover .arrow {
   font-size: 0.95rem;
 }
 
+/* ---------- services ---------- */
+
+.offers-section {
+  border-top: 1px solid var(--line);
+}
+
+.offers-lead {
+  max-width: 52ch;
+  margin-top: calc(clamp(40px, 7vw, 90px) * -0.5);
+  margin-bottom: clamp(36px, 5vw, 60px);
+  color: #c9c8c3;
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+}
+
+.offers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-2);
+}
+
+.offer h3 {
+  margin-top: 14px;
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.offer > p {
+  margin-top: 10px;
+  color: #c9c8c3;
+}
+
+.offer .chips {
+  margin-top: 18px;
+}
+
+.offer-terms {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: auto 0 0;
+  padding-top: 22px;
+}
+
+.offer-terms div {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.offer-terms dt {
+  color: var(--muted);
+}
+
+.offer-terms dd {
+  margin: 4px 0 0;
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.process-label {
+  margin-top: clamp(56px, 8vw, 96px);
+}
+
+.process {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.process li {
+  padding: 22px 22px 22px 0;
+}
+
+.process li + li {
+  padding-left: 22px;
+  border-left: 1px solid var(--line);
+}
+
+.process h3 {
+  margin-top: 10px;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.process p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.offers-section .actions {
+  margin-top: 40px;
+}
+
 /* ---------- contact ---------- */
 
 .contact {
@@ -568,13 +709,20 @@ a:hover .arrow {
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1.05;
-  word-break: break-all;
+  max-width: 100%;
+  /* раньше было word-break: break-all, и адрес рвался посреди слова («gmail.co / m») */
+  overflow-wrap: normal;
   background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 3px no-repeat;
   transition: background-size 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .email:hover {
   background-size: 100% 3px;
+}
+
+/* каждая половина адреса целиком, перенос только перед «@» */
+.email span {
+  white-space: nowrap;
 }
 
 .contact-text {
@@ -647,6 +795,19 @@ a:hover .arrow {
   .orbit {
     opacity: 0.75;
   }
+
+  .process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .process li:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .process li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }
 
 @media (max-width: 640px) {
@@ -654,17 +815,51 @@ a:hover .arrow {
     font-size: 16px;
   }
 
+  /* меню переносится на вторую строку, чтобы все пункты (и «Обо мне») помещались */
   .topbar {
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding-block: 14px 10px;
+  }
+
+  .topbar.is-scrolled {
+    padding-block: 10px 8px;
   }
 
   .topbar nav {
-    gap: 16px;
+    order: 3;
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 12px;
     font-size: 0.85rem;
   }
 
-  .topbar nav a:not([href="#work"]):not([href="#contact"]) {
-    display: none;
+  html {
+    scroll-padding-top: 110px;
+  }
+
+  .hero {
+    padding-top: 140px;
+  }
+
+  .email {
+    font-size: clamp(1.45rem, 7.4vw, 2.4rem);
+  }
+
+  .offers,
+  .process {
+    grid-template-columns: 1fr;
+  }
+
+  .process li,
+  .process li + li,
+  .process li:nth-child(3) {
+    padding: 18px 0;
+    border-left: 0;
+  }
+
+  .process li + li {
+    border-top: 1px solid var(--line);
   }
 
   .hero {

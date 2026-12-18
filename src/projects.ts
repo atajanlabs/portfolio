@@ -12,7 +12,8 @@
   Если нет картинки, на сайте будет аккуратная обложка с названием проекта.
 */
 
-export type Text = { ru: string; en?: string };
+/** Текст на трёх языках. Если перевода нет, показывается русский. */
+export type Text = { ru: string; tk?: string; en?: string };
 
 export interface ProjectLink {
   label: string; // "Сайт", "GitHub", "Google Play", "Telegram" ...
@@ -39,19 +40,28 @@ export interface Project {
 export const projects: Project[] = [
   {
     title: "Tayyn Hyzmat",
-    type: { ru: "Android-приложение", en: "Android app" },
+    type: { ru: "Android-приложение", tk: "Android programmasy", en: "Android app" },
     inProgress: true,
+    // TODO(Atajan): нужен скриншот. Положи его в public/projects/tayyn-hyzmat.jpg
+    // (горизонтальный, 1600×1000) и раскомментируй строку ниже. Пока стоит обложка с названием.
+    // image: "/projects/tayyn-hyzmat.jpg",
     description: {
       ru: "Мобильное приложение с собственным API, панелью модерации и фоновыми задачами. Интерфейс на русском, туркменском и английском.",
+      tk: "Öz API-si, moderasiýa paneli we fon işleri bolan mobil programma. Interfeýsi rus, türkmen we iňlis dillerinde.",
       en: "A mobile app with its own API, moderation panel and background workers. Russian, Turkmen and English interfaces.",
     },
     stack: ["React Native", "Expo", "NestJS", "PostgreSQL", "TypeScript"],
   },
   {
     title: "Asuda Dunya",
-    type: { ru: "CRM · внутренний портал · почта", en: "CRM · internal portal · email" },
+    type: {
+      ru: "CRM · внутренний портал · почта",
+      tk: "CRM · içerki portal · poçta",
+      en: "CRM · internal portal · email",
+    },
     description: {
       ru: "CRM-система, внутренний портал для сотрудников и корпоративная почта для международной логистической компании «Асуда Дунья».",
+      tk: "«Asuda Dünýä» halkara logistika kompaniýasy üçin CRM ulgamy, işgärler üçin içerki portal we korporatiw poçta.",
       en: "A CRM system, an internal staff portal and corporate email for Asuda Dunya, an international logistics company.",
     },
     stack: [],
@@ -60,9 +70,14 @@ export const projects: Project[] = [
   },
   {
     title: "TagStyle",
-    type: { ru: "Интернет-магазин · доработка", en: "Online store · improvements" },
+    type: {
+      ru: "Интернет-магазин · доработка",
+      tk: "Onlaýn dükan · kämilleşdirme",
+      en: "Online store · improvements",
+    },
     description: {
       ru: "Доработка сайта магазина пришивных бирок и наклеек для одежды. Заказ с Kwork.",
+      tk: "Egin-eşik üçin tikilýän belgileri we ýelmeşdirilýän nakleýkalary satýan dükanyň saýtyny kämilleşdirmek. Kwork-dan sargyt.",
       en: "Improvements to an online store for sew-in clothing labels and stickers. A Kwork client project.",
     },
     stack: [],
@@ -71,22 +86,32 @@ export const projects: Project[] = [
   },
   {
     title: "Atajan Labs",
-    type: { ru: "Telegram-бот · админ-панель · API", en: "Telegram bot · admin panel · API" },
+    type: {
+      ru: "Telegram-бот · админ-панель · API",
+      tk: "Telegram-bot · admin panel · API",
+      en: "Telegram bot · admin panel · API",
+    },
     description: {
       ru: "Платформа услуг: Telegram-бот с каталогом, заказами, поддержкой и оплатой через Stars, защищённая админ-панель и общий бэкенд с ролевым доступом.",
+      tk: "Hyzmatlar platformasy: katalog, sargytlar, goldaw we Stars arkaly töleg bilen Telegram-bot, goralan admin panel we rollara esaslanýan umumy backend.",
       en: "A services platform: Telegram bot with catalog, orders, support and Stars payments, a protected admin panel and a shared backend with role-based access.",
     },
     stack: ["NestJS", "Next.js", "PostgreSQL", "Redis", "Docker"],
+    // TODO(Atajan): нужен скриншот бота или админки: public/projects/atajan-labs.jpg,
+    // потом раскомментируй строку ниже. labs.atajan.org сейчас открывает только вход,
+    // поэтому обложка-заглушка ссылкой не сделана; можно дать ссылку на бота или демо.
+    // image: "/projects/atajan-labs.jpg",
     links: [{ label: "labs.atajan.org", url: "https://labs.atajan.org" }],
   },
 
   /* ШАБЛОН: скопируй, убери /* и *\/ вокруг, заполни.
   {
     title: "Название проекта",
-    type: { ru: "CRM-система", en: "CRM system" },
+    type: { ru: "CRM-система", tk: "CRM ulgamy", en: "CRM system" },
     year: "2025",
     description: {
       ru: "Что это за проект и что именно ты сделал.",
+      tk: "Bu näme taslama we sen näme etdiň.",
       en: "What it is and what you built.",
     },
     stack: ["Next.js", "NestJS", "PostgreSQL"],

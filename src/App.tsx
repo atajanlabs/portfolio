@@ -1,17 +1,26 @@
 import { useEffect, useState } from "react";
 import Orbit from "./Orbit";
 import { projects, type Project, type Text } from "./projects";
-import { copy, profile, stack, type Lang } from "./site";
+import { copy, langLabel, profile, stack, type Lang } from "./site";
 
 const base = import.meta.env.BASE_URL;
 
+// Русский по умолчанию для всех. Английский только если человек сам его выбрал.
+// Раньше язык сохранялся автоматически под ключом "lang", поэтому ключ новый:
+// иначе у тех, кому сайт уже открывался на английском, он так и остался бы английским.
+const LANG_KEY = "lang-choice";
+
 function initialLang(): Lang {
-  const saved = localStorage.getItem("lang");
-  if (saved === "ru" || saved === "en") return saved;
-  return /^(ru|tk|uk|be|kk|uz|ky)/i.test(navigator.language) ? "ru" : "en";
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "ru" || saved === "tk" || saved === "en") return saved;
+  } catch {
+    // localStorage недоступен (приватный режим и т.п.): просто русский
+  }
+  return "ru";
 }
 
-const pick = (text: Text, lang: Lang) => (lang === "en" && text.en) || text.ru;
+const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
 const pad = (n: number) => String(n).padStart(2, "0");
 const asset = (path: string) =>
   /^https?:\/\//.test(path) ? path : base + path.replace(/^\//, "");
@@ -24,7 +33,7 @@ function Arrow() {
   );
 }
 
-function Cover({ project }: { project: Project }) {
+function Cover({ project, lang }: { project: Project; lang: Lang }) {
   if (project.image)
     return (
       <img
@@ -34,9 +43,11 @@ function Cover({ project }: { project: Project }) {
         decoding="async"
       />
     );
+  // Пока нет скриншота: обложка с названием и типом проекта.
   return (
     <div className="cover-fallback" aria-hidden="true">
       <span>{project.title}</span>
+      <small className="mono">{pick(project.type, lang)}</small>
     </div>
   );
 }
@@ -52,18 +63,28 @@ function ProjectRow({
 }) {
   const t = copy[lang];
   const main = project.links?.[0];
-  return (
-    <article className="project">
+  // Картинка кликабельна, только если есть и скриншот, и ссылка.
+  // Заглушку без скриншота не делаем ссылкой (например, labs.atajan.org открывает только вход).
+  const media =
+    project.image && main ? (
       <a
         className="project-media"
-        href={main?.url}
+        href={main.url}
         target="_blank"
         rel="noreferrer"
         tabIndex={-1}
         aria-hidden="true"
       >
-        <Cover project={project} />
+        <Cover project={project} lang={lang} />
       </a>
+    ) : (
+      <div className="project-media" aria-hidden="true">
+        <Cover project={project} lang={lang} />
+      </div>
+    );
+  return (
+    <article className="project">
+      {media}
       <div className="project-body">
         <div className="project-meta mono">
           <span className="accent">{pad(index + 1)}</span>
@@ -101,12 +122,29 @@ function ProjectRow({
 export default function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [copied, setCopied] = useState(false);
+  const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
   const t = copy[lang];
+  const [emailUser, emailDomain] = profile.email.split("@");
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem("lang", lang);
   }, [lang]);
+
+  function chooseLang(code: Lang) {
+    setLang(code);
+    try {
+      localStorage.setItem(LANG_KEY, code);
+    } catch {
+      // не сохранилось, не страшно
+    }
+  }
+
+  // Шапке нужен фон, когда страница прокручена, иначе она наезжает на текст.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
@@ -140,24 +178,25 @@ export default function App() {
       <a className="skip" href="#work">
         Skip to content
       </a>
-      <header className="topbar">
+      <header className={scrolled ? "topbar is-scrolled" : "topbar"}>
         <a className="brand mono" href="#top">
           atajan<span className="accent">.</span>org
         </a>
         <nav aria-label="Main">
           <a href="#work">{t.nav.work}</a>
+          <a href="#services">{t.nav.services}</a>
           <a href="#about">{t.nav.about}</a>
           <a href="#contact">{t.nav.contact}</a>
         </nav>
         <div className="lang mono" role="group" aria-label="Language">
-          {(["ru", "en"] as const).map((code) => (
+          {(["ru", "tk", "en"] as const).map((code) => (
             <button
               key={code}
               type="button"
               aria-pressed={lang === code}
-              onClick={() => setLang(code)}
+              onClick={() => chooseLang(code)}
             >
-              {code}
+              {langLabel[code]}
             </button>
           ))}
         </div>
@@ -215,6 +254,57 @@ export default function App() {
           </div>
         </section>
 
+        <section id="services" className="section offers-section">
+          <h2 className="section-title" data-reveal>
+            {t.servicesTitle}
+          </h2>
+          <p className="offers-lead" data-reveal>
+            {t.servicesLead}
+          </p>
+          <ul className="offers">
+            {t.offers.map((offer, i) => (
+              <li key={offer.title} className="offer" data-reveal>
+                <span className="mono accent">{pad(i + 1)}</span>
+                <h3>{offer.title}</h3>
+                <p>{offer.text}</p>
+                <ul className="chips mono">
+                  {offer.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <dl className="offer-terms">
+                  <div>
+                    <dt className="mono">{t.priceLabel}</dt>
+                    <dd>{offer.price || t.priceEmpty}</dd>
+                  </div>
+                  <div>
+                    <dt className="mono">{t.timeLabel}</dt>
+                    <dd>{offer.time || t.timeEmpty}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+
+          <p className="label mono process-label" data-reveal>
+            // {t.processTitle}
+          </p>
+          <ol className="process" data-reveal>
+            {t.process.map((step, i) => (
+              <li key={step.title}>
+                <span className="mono accent">{pad(i + 1)}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="actions" data-reveal>
+            <a className="button primary" href="#contact">
+              {t.ctaContact}
+            </a>
+          </div>
+        </section>
+
         <section id="about" className="section about">
           <h2 className="section-title" data-reveal>
             {t.aboutTitle}
@@ -243,7 +333,10 @@ export default function App() {
             // {t.contactTitle}
           </p>
           <a className="email" href={`mailto:${profile.email}`} data-reveal>
-            {profile.email}
+            {/* Переносим строку только перед «@», а не посреди адреса */}
+            <span>{emailUser}</span>
+            <wbr />
+            <span>@{emailDomain}</span>
           </a>
           <p className="contact-text" data-reveal>
             {t.contactText}
