@@ -6,6 +6,7 @@ import {
   langLabel,
   offerPrices,
   profile,
+  USD_TO_TMT,
   stack,
   type Lang,
   type OfferId,
@@ -29,11 +30,11 @@ function initialLang(): Lang {
 }
 
 const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
-// Цена «от»: на туркменском в манатах, на русском и английском в долларах.
+// Цена «от»: на туркменском в манатах (по курсу USD_TO_TMT), на русском и английском в долларах.
 function formatPrice(id: OfferId, lang: Lang): string | null {
   const p = offerPrices[id];
-  const amount = lang === "tk" ? p.tmt : p.usd;
-  if (amount == null) return null;
+  if (p.usd == null) return null;
+  const amount = lang === "tk" ? p.usd * USD_TO_TMT : p.usd;
   const n = amount.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
   const perMonth = p.monthly ? { ru: " / мес", tk: " / aý", en: " / mo" }[lang] : "";
   if (lang === "tk") return `${n} manatdan${perMonth}`;
