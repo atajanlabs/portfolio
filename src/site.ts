@@ -35,20 +35,42 @@ export const langLabel: Record<Lang, string> = { ru: "ru", tk: "tm", en: "en" };
 /*
   УСЛУГИ И ЦЕНЫ (блок «Услуги» на сайте)
   ======================================
-  TODO(Atajan): впиши свои цены и сроки в поля price и time для обоих языков.
-  Пока поле пустое, на сайте показывается «по запросу» / «on request»,
-  так что блок можно выкладывать и до того, как цены будут готовы.
-  Пример заполнения: price: "от … TMT", time: "… дней".
-  Состав пакетов (поле includes) тоже проверь и поправь под себя.
+  Цены одни на все языки, валюта зависит от языка сайта:
+  на туркменской версии в манатах (поле tmt), на русской и английской в долларах (поле usd).
+  Пиши минимальную цену «от», только число: usd: 300, tmt: 4000.
+  days: минимальный срок в днях. monthly: true для услуг с оплатой каждый месяц.
+  Пока поле null, на сайте пишется «по запросу» / «обсуждаем».
+
+  TODO(Atajan): впиши свои цены и сроки ниже.
 */
+export type OfferId =
+  | "landing"
+  | "business"
+  | "store"
+  | "webapp"
+  | "mobile"
+  | "improve"
+  | "support";
+
+export const offerPrices: Record<
+  OfferId,
+  { usd: number | null; tmt: number | null; days: number | null; monthly?: boolean }
+> = {
+  landing: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  business: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  store: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  webapp: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  mobile: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  improve: { usd: null, tmt: null, days: null }, // TODO(Atajan)
+  support: { usd: null, tmt: null, days: null, monthly: true }, // TODO(Atajan)
+};
+
+/** Тексты услуги на одном языке. Цены не здесь, а в offerPrices выше. */
 export interface Offer {
+  id: OfferId;
   title: string;
   text: string;
   includes: string[];
-  /** TODO(Atajan): цена, например "от … TMT". Пусто = «по запросу» */
-  price: string;
-  /** TODO(Atajan): срок, например "… дней". Пусто = «обсуждаем» */
-  time: string;
 }
 
 export const copy = {
@@ -86,34 +108,49 @@ export const copy = {
     timeLabel: "Срок",
     priceEmpty: "по запросу",
     timeEmpty: "обсуждаем",
+    monthly: "ежемесячно",
     offers: [
       {
+        id: "landing",
+        title: "Лендинг",
+        text: "Одна страница о вашем бизнесе или акции: что предлагаете, цены, контакты и кнопка заявки.",
+        includes: ["Адаптив под телефон", "Кнопки WhatsApp и Telegram", "Подключение домена"],
+      },
+      {
+        id: "business",
         title: "Сайт для бизнеса",
-        text: "Сайт-визитка или лендинг: кто вы, что предлагаете и как с вами связаться.",
-        includes: ["Адаптив под телефон", "RU / TM / EN", "Кнопки WhatsApp и Telegram"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        text: "Несколько страниц: о компании, услуги, работы и контакты. На русском, туркменском и английском, если нужно.",
+        includes: ["Несколько языков", "Карта и контакты", "Форма заявки"],
       },
       {
-        title: "Каталог или интернет-магазин",
+        id: "store",
+        title: "Интернет-магазин или каталог",
         text: "Товары с ценами и фото, корзина или заявка, панель, где вы сами меняете ассортимент.",
-        includes: ["Админ-панель", "Заявки в Telegram", "Поиск и фильтры"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        includes: ["Админ-панель", "Заказы в Telegram", "Поиск и фильтры"],
       },
       {
+        id: "webapp",
+        title: "Веб-приложение или система с админкой",
+        text: "CRM, учёт заявок и клиентов, панели для сотрудников, Telegram-боты для заказов.",
+        includes: ["Роли и доступы", "Интеграции", "Настройка сервера"],
+      },
+      {
+        id: "mobile",
         title: "Мобильное приложение",
         text: "Android и iOS на React Native с собственным бэкендом и панелью управления.",
         includes: ["Android и iOS", "API и база данных", "Публикация в магазинах"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
       },
       {
-        title: "CRM, админка или Telegram-бот",
-        text: "Внутренние системы: учёт заявок и клиентов, панели для сотрудников, боты для заказов.",
-        includes: ["Роли и доступы", "Интеграции", "Настройка сервера"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        id: "improve",
+        title: "Доработка сайта",
+        text: "Исправлю ошибки, ускорю загрузку, добавлю разделы или новый язык на уже готовый сайт.",
+        includes: ["Исправление ошибок", "Скорость загрузки", "Новые разделы"],
+      },
+      {
+        id: "support",
+        title: "Поддержка",
+        text: "Слежу, чтобы сайт работал, обновляю тексты и цены, делаю мелкие правки каждый месяц.",
+        includes: ["Резервные копии", "Мелкие правки", "Обновление контента"],
       },
     ] satisfies Offer[],
     processTitle: "Как я работаю",
@@ -180,34 +217,49 @@ export const copy = {
     timeLabel: "Möhleti",
     priceEmpty: "soraga görä",
     timeEmpty: "ylalaşylýar",
+    monthly: "her aý",
     offers: [
       {
+        id: "landing",
+        title: "Lending",
+        text: "Biznesiňiz ýa-da aksiýa barada bir sahypa: näme hödürleýändigiňiz, bahalar, aragatnaşyk we arza düwmesi.",
+        includes: ["Telefona uýgunlaşdyrylan", "WhatsApp we Telegram düwmeleri", "Domeni birikdirmek"],
+      },
+      {
+        id: "business",
         title: "Biznes üçin saýt",
-        text: "Saýt-wizitka ýa-da lending: kimdigiňiz, näme hödürleýändigiňiz we siz bilen nädip habarlaşmalydygy.",
-        includes: ["Telefona uýgunlaşdyrylan", "RU / TM / EN", "WhatsApp we Telegram düwmeleri"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        text: "Birnäçe sahypa: kompaniýa, hyzmatlar, işler we aragatnaşyk. Gerek bolsa rus, türkmen we iňlis dillerinde.",
+        includes: ["Birnäçe dil", "Karta we aragatnaşyk", "Arza formasy"],
       },
       {
-        title: "Katalog ýa-da onlaýn dükan",
-        text: "Bahalary we suratlary bilen harytlar, sebet ýa-da sargyt formasy, harytlary özüňiz üýtgedip bilýän panel.",
+        id: "store",
+        title: "Onlaýn dükan ýa-da katalog",
+        text: "Bahalary we suratlary bilen harytlar, sebet ýa-da arza, harytlary özüňiz üýtgedip bilýän panel.",
         includes: ["Admin panel", "Sargytlar Telegrama", "Gözleg we süzgüçler"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
       },
       {
+        id: "webapp",
+        title: "Web programma ýa-da admin panelli ulgam",
+        text: "CRM, arzalaryň we müşderileriň hasaby, işgärler üçin paneller, sargyt üçin Telegram-botlar.",
+        includes: ["Rollar we rugsatlar", "Integrasiýalar", "Serweri sazlamak"],
+      },
+      {
+        id: "mobile",
         title: "Mobil programma",
         text: "Öz backendi we dolandyryş paneli bilen React Native-de Android we iOS.",
         includes: ["Android we iOS", "API we maglumat bazasy", "Dükanlarda çap etmek"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
       },
       {
-        title: "CRM, admin panel ýa-da Telegram-bot",
-        text: "Içerki ulgamlar: arzalaryň we müşderileriň hasaby, işgärler üçin paneller, sargyt üçin botlar.",
-        includes: ["Rollar we rugsatlar", "Integrasiýalar", "Serweri sazlamak"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        id: "improve",
+        title: "Saýty kämilleşdirmek",
+        text: "Taýýar saýtdaky ýalňyşlary düzedýärin, ýüklenişini çaltlandyrýaryn, täze bölümler ýa-da dil goşýaryn.",
+        includes: ["Ýalňyşlary düzetmek", "Ýüklenme tizligi", "Täze bölümler"],
+      },
+      {
+        id: "support",
+        title: "Goldaw",
+        text: "Saýtyň işleýşine gözegçilik edýärin, tekstleri we bahalary täzeleýärin, her aý ownuk düzedişler girizýärin.",
+        includes: ["Ätiýaçlyk nusgalar", "Ownuk düzedişler", "Mazmuny täzelemek"],
       },
     ] satisfies Offer[],
     processTitle: "Nähili işleýärin",
@@ -272,34 +324,49 @@ export const copy = {
     timeLabel: "Timeline",
     priceEmpty: "on request",
     timeEmpty: "to discuss",
+    monthly: "monthly",
     offers: [
       {
-        title: "Business website",
-        text: "A one-page or small site: who you are, what you offer and how to reach you.",
-        includes: ["Mobile-friendly", "RU / TM / EN", "WhatsApp and Telegram buttons"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        id: "landing",
+        title: "Landing page",
+        text: "One page about your business or offer: what you sell, prices, contacts and an order button.",
+        includes: ["Mobile-friendly", "WhatsApp and Telegram buttons", "Domain setup"],
       },
       {
-        title: "Catalog or online store",
+        id: "business",
+        title: "Business website",
+        text: "Several pages: company, services, work and contacts. In Russian, Turkmen and English if needed.",
+        includes: ["Several languages", "Map and contacts", "Inquiry form"],
+      },
+      {
+        id: "store",
+        title: "Online store or catalog",
         text: "Products with prices and photos, cart or order form, and a panel to manage it yourself.",
         includes: ["Admin panel", "Orders to Telegram", "Search and filters"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
       },
       {
+        id: "webapp",
+        title: "Web app or system with admin panel",
+        text: "CRMs, lead and client tracking, staff panels, Telegram bots for orders.",
+        includes: ["Roles and access", "Integrations", "Server setup"],
+      },
+      {
+        id: "mobile",
         title: "Mobile app",
         text: "Android and iOS with React Native, with its own backend and admin panel.",
         includes: ["Android and iOS", "API and database", "Store publishing"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
       },
       {
-        title: "CRM, admin panel or Telegram bot",
-        text: "Internal systems: leads and clients, staff panels, bots for orders.",
-        includes: ["Roles and access", "Integrations", "Server setup"],
-        price: "", // TODO(Atajan)
-        time: "", // TODO(Atajan)
+        id: "improve",
+        title: "Website improvements",
+        text: "I fix bugs, speed up loading, add sections or a new language to an existing site.",
+        includes: ["Bug fixes", "Load speed", "New sections"],
+      },
+      {
+        id: "support",
+        title: "Support",
+        text: "I keep the site running, update texts and prices and make small changes every month.",
+        includes: ["Backups", "Small changes", "Content updates"],
       },
     ] satisfies Offer[],
     processTitle: "How I work",

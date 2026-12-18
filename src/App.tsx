@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import Orbit from "./Orbit";
 import { projects, type Project, type Text } from "./projects";
-import { copy, langLabel, profile, stack, type Lang } from "./site";
+import {
+  copy,
+  langLabel,
+  offerPrices,
+  profile,
+  stack,
+  type Lang,
+  type OfferId,
+} from "./site";
 
 const base = import.meta.env.BASE_URL;
 
@@ -21,6 +29,28 @@ function initialLang(): Lang {
 }
 
 const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
+// Цена «от»: на туркменском в манатах, на русском и английском в долларах.
+function formatPrice(id: OfferId, lang: Lang): string | null {
+  const p = offerPrices[id];
+  const amount = lang === "tk" ? p.tmt : p.usd;
+  if (amount == null) return null;
+  const n = amount.toLocaleString(lang === "en" ? "en-US" : "ru-RU");
+  const perMonth = p.monthly ? { ru: " / мес", tk: " / aý", en: " / mo" }[lang] : "";
+  if (lang === "tk") return `${n} manatdan${perMonth}`;
+  if (lang === "en") return `from $${n}${perMonth}`;
+  return `от $${n}${perMonth}`;
+}
+
+// Срок «от N дней». Для ежемесячных услуг вместо срока пишем «ежемесячно».
+function formatTime(id: OfferId, lang: Lang): string | null {
+  const p = offerPrices[id];
+  if (p.monthly) return copy[lang].monthly;
+  if (p.days == null) return null;
+  if (lang === "tk") return `${p.days} günden`;
+  if (lang === "en") return `from ${p.days} days`;
+  return `от ${p.days} дн.`;
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 const asset = (path: string) =>
   /^https?:\/\//.test(path) ? path : base + path.replace(/^\//, "");
@@ -263,7 +293,7 @@ export default function App() {
           </p>
           <ul className="offers">
             {t.offers.map((offer, i) => (
-              <li key={offer.title} className="offer" data-reveal>
+              <li key={offer.id} className="offer" data-reveal>
                 <span className="mono accent">{pad(i + 1)}</span>
                 <h3>{offer.title}</h3>
                 <p>{offer.text}</p>
@@ -275,11 +305,11 @@ export default function App() {
                 <dl className="offer-terms">
                   <div>
                     <dt className="mono">{t.priceLabel}</dt>
-                    <dd>{offer.price || t.priceEmpty}</dd>
+                    <dd>{formatPrice(offer.id, lang) ?? t.priceEmpty}</dd>
                   </div>
                   <div>
                     <dt className="mono">{t.timeLabel}</dt>
-                    <dd>{offer.time || t.timeEmpty}</dd>
+                    <dd>{formatTime(offer.id, lang) ?? t.timeEmpty}</dd>
                   </div>
                 </dl>
               </li>
