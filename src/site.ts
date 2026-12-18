@@ -183,24 +183,24 @@ export const copy = {
     copied: "Скопировано",
     source: "Исходный код",
   },
-  // TODO(Atajan): туркменский перевод сделан мной, проверь и поправь формулировки.
+  // Туркменский текст вычитан; строки, где формулировку стоит подтвердить, перечислены в PR.
   tk: {
-    nav: { work: "Işler", services: "Hyzmatlar", about: "Men barada", contact: "Aragatnaşyk" },
+    nav: { work: "Işlerim", services: "Hyzmatlar", about: "Men barada", contact: "Aragatnaşyk" },
     prompt: "whoami",
-    role: "Full-stack programmist · 4 ýyl tejribe",
+    role: "Full-stack programmist · 4 ýyllyk tejribe",
     location: "Aşgabat, Türkmenistan",
-    lead: "Mobil programmalary, backend we web ulgamlary doly döredýärin: maglumat bazasynyň shemasyndan interfeýse we serwere ýerleşdirmäge çenli.",
+    lead: "Mobil programmalary, backendi we web ulgamlaryny başdan ahyryna çenli döredýärin: maglumat bazasynyň gurluşyndan interfeýse we serwere ýerleşdirmäge çenli.",
     now: "häzir",
     nowText: "Tayyn Hyzmat Android programmasyny işläp düzýärin",
-    ctaWork: "Işlerime seret",
-    ctaContact: "Maňa ýaz",
-    workTitle: "Işler",
+    ctaWork: "Işlerime serediň",
+    ctaContact: "Maňa ýazyň",
+    workTitle: "Işlerim",
     inProgress: "işlenilýär",
     doTitle: "Näme edýärin",
     services: [
       {
         title: "Mobil programmalar",
-        text: "React Native we Expo-da Android we iOS, umumy kod we düzgünli arhitektura.",
+        text: "React Native we Expo bilen Android we iOS üçin: umumy kod we arassa arhitektura.",
       },
       {
         title: "Backend we API",
@@ -208,12 +208,12 @@ export const copy = {
       },
       {
         title: "Web we awtomatizasiýa",
-        text: "Saýtlar, CRM we admin panelleri, Telegram botlar, serweri sazlamak we ýerleşdirmek.",
+        text: "Saýtlar, CRM we admin panelleri, Telegram botlar, serweri sazlamak we saýty ýerleşdirmek.",
       },
     ],
     servicesTitle: "Hyzmatlar",
     servicesLead:
-      "Näme sargyt edip bolýar. Takyk bahasyny we möhletini iş barada gysgaça gürrüňdeşlikden soň aýdaryn.",
+      "Sargyt edip boljak hyzmatlar. Takyk bahasyny we möhletini taslama barada gysgaça gürrüňdeşenimizden soň aýdaryn.",
     priceLabel: "Bahasy",
     timeLabel: "Möhleti",
     priceEmpty: "soraga görä",
@@ -223,8 +223,8 @@ export const copy = {
     offers: [
       {
         id: "landing",
-        title: "Lending",
-        text: "Biznesiňiz ýa-da aksiýa barada bir sahypa: näme hödürleýändigiňiz, bahalar, aragatnaşyk we arza düwmesi.",
+        title: "Bir sahypaly saýt",
+        text: "Biznesiňiz ýa-da aksiýaňyz barada bir sahypa: näme hödürleýändigiňiz, bahalar, aragatnaşyk we arza düwmesi.",
         includes: ["Telefona uýgunlaşdyrylan", "WhatsApp we Telegram düwmeleri", "Domeni birikdirmek"],
       },
       {
@@ -242,14 +242,14 @@ export const copy = {
       {
         id: "webapp",
         title: "Web programma ýa-da admin panelli ulgam",
-        text: "CRM, arzalaryň we müşderileriň hasaby, işgärler üçin paneller, sargyt üçin Telegram-botlar.",
+        text: "CRM, arzalary we müşderileri hasaba almak, işgärler üçin paneller, sargyt kabul edýän Telegram botlar.",
         includes: ["Rollar we rugsatlar", "Integrasiýalar", "Serweri sazlamak"],
       },
       {
         id: "mobile",
         title: "Mobil programma",
-        text: "Öz backendi we dolandyryş paneli bilen React Native-de Android we iOS.",
-        includes: ["Android we iOS", "API we maglumat bazasy", "Dükanlarda çap etmek"],
+        text: "React Native-de Android we iOS üçin programma, öz backendi we dolandyryş paneli bilen.",
+        includes: ["Android we iOS", "API we maglumat bazasy", "Google Play we App Store-da ýerleşdirmek"],
       },
       {
         id: "improve",
@@ -272,11 +272,11 @@ export const copy = {
       },
       {
         title: "Baha",
-        text: "Bahasyny, möhletini we işe näme girýändigini aýdýaryn. Şertleri ylalaşýarys.",
+        text: "Bahasyny, möhletini we oňa näme girýändigini aýdýaryn. Şertleri ylalaşýarys.",
       },
       {
         title: "Işläp düzmek",
-        text: "Aralyk netijeleri görkezýärin, siz ýol ugruna düzediş girizýärsiňiz.",
+        text: "Aralyk netijeleri görkezýärin, siz iş dowamynda düzediş girizýärsiňiz.",
       },
       {
         title: "Işe girizmek",
@@ -285,7 +285,7 @@ export const copy = {
     ],
     aboutTitle: "Men barada",
     about:
-      "Men Atajan, Aşgabatdan full-stack programmist, 4 ýyl bäri kod ýazýaryn. Önümi başdan ahyryna çenli özüm alyp barmagy halaýaryn: maglumatlary taslamak, API ýazmak, interfeýsi ýygnamak we hemmesini serwere çykarmak. Taslamalary doly alýaryn ýa-da topara goşulýaryn.",
+      "Men Atajan, Aşgabatdan full-stack programmist, 4 ýyldan bäri kod ýazýaryn. Önümi başdan ahyryna çenli özüm alyp barmagy halaýaryn: maglumatlary taslamak, API ýazmak, interfeýsi düzmek we hemmesini serwerde işe girizmek. Taslamany doly öz üstüme alýaryn ýa-da topara goşulýaryn.",
     contactTitle: "Taslamaňyz barmy?",
     contactText: "Taslamaňyz barada iki-üç setirde aýdyň, jikme-jikliklerini ara alyp maslahatlaşarys.",
     copy: "Göçürmek",
