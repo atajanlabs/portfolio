@@ -39,7 +39,7 @@ function formatPrice(id: OfferId, lang: Lang): string | null {
   const perMonth = p.monthly ? { ru: " / мес", tk: " / aý", en: " / mo" }[lang] : "";
   // «по договору»: окончательная цена оговаривается отдельно
   const note = p.negotiable ? `, ${copy[lang].negotiable}` : "";
-  if (lang === "tk") return `${n} manatdan${perMonth}${note}`;
+  if (lang === "tk") return `${n} manatdan başlap${perMonth}${note}`;
   if (lang === "en") return `from $${n}${perMonth}${note}`;
   return `от $${n}${perMonth}${note}`;
 }
@@ -49,7 +49,7 @@ function formatTime(id: OfferId, lang: Lang): string | null {
   const p = offerPrices[id];
   if (p.monthly) return copy[lang].monthly;
   if (p.days == null) return null;
-  if (lang === "tk") return `${p.days} günden`;
+  if (lang === "tk") return `${p.days} günden başlap`;
   if (lang === "en") return `from ${p.days} days`;
   return `от ${p.days} дн.`;
 }

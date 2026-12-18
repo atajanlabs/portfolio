@@ -47,7 +47,7 @@ export const projects: Project[] = [
     // image: "/projects/tayyn-hyzmat.jpg",
     description: {
       ru: "Мобильное приложение с собственным API, панелью модерации и фоновыми задачами. Интерфейс на русском, туркменском и английском.",
-      tk: "Öz API-si, moderasiýa paneli we fon işleri bolan mobil programma. Interfeýsi rus, türkmen we iňlis dillerinde.",
+      tk: "Öz API-si, moderasiýa paneli we fonda işleýän prosesleri bolan mobil programma. Interfeýsi rus, türkmen we iňlis dillerinde.",
       en: "A mobile app with its own API, moderation panel and background workers. Russian, Turkmen and English interfaces.",
     },
     stack: ["React Native", "Expo", "NestJS", "PostgreSQL", "TypeScript"],
@@ -77,7 +77,7 @@ export const projects: Project[] = [
     },
     description: {
       ru: "Доработка сайта магазина пришивных бирок и наклеек для одежды. Заказ с Kwork.",
-      tk: "Egin-eşik üçin tikilýän belgileri we ýelmeşdirilýän nakleýkalary satýan dükanyň saýtyny kämilleşdirmek. Kwork-dan sargyt.",
+      tk: "Egin-eşik üçin tikilýän belgileri we ýelmeşdirilýän nakleýkalary satýan dükanyň saýtyny kämilleşdirmek. Kwork arkaly gelen sargyt.",
       en: "Improvements to an online store for sew-in clothing labels and stickers. A Kwork client project.",
     },
     stack: [],
@@ -88,12 +88,12 @@ export const projects: Project[] = [
     title: "Atajan Labs",
     type: {
       ru: "Telegram-бот · админ-панель · API",
-      tk: "Telegram-bot · admin panel · API",
+      tk: "Telegram bot · admin panel · API",
       en: "Telegram bot · admin panel · API",
     },
     description: {
       ru: "Платформа услуг: Telegram-бот с каталогом, заказами, поддержкой и оплатой через Stars, защищённая админ-панель и общий бэкенд с ролевым доступом.",
-      tk: "Hyzmatlar platformasy: katalog, sargytlar, goldaw we Stars arkaly töleg bilen Telegram-bot, goralan admin panel we rollara esaslanýan umumy backend.",
+      tk: "Hyzmatlar platformasy: katalog, sargytlar, goldaw we Stars arkaly töleg bilen Telegram bot, goralan admin panel we rollara esaslanýan umumy backend.",
       en: "A services platform: Telegram bot with catalog, orders, support and Stars payments, a protected admin panel and a shared backend with role-based access.",
     },
     stack: ["NestJS", "Next.js", "PostgreSQL", "Redis", "Docker"],
@@ -111,7 +111,7 @@ export const projects: Project[] = [
     year: "2025",
     description: {
       ru: "Что это за проект и что именно ты сделал.",
-      tk: "Bu näme taslama we sen näme etdiň.",
+      tk: "Taslama näme hakda we onda näme etdiň.",
       en: "What it is and what you built.",
     },
     stack: ["Next.js", "NestJS", "PostgreSQL"],
