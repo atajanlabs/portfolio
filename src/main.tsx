@@ -1,10 +1,16 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
+import { langFromPath } from "./site";
 import "./styles.css";
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const app = (
   <StrictMode>
-    <App />
-  </StrictMode>,
+    <App initialLang={langFromPath(window.location.pathname)} />
+  </StrictMode>
 );
+
+// В сборке HTML уже готов (scripts/prerender.mjs), в npm run dev страница пустая.
+if (root.firstElementChild) hydrateRoot(root, app);
+else createRoot(root).render(app);

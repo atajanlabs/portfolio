@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import Orbit from "./Orbit";
 import { projects, type Project, type Text } from "./projects";
+import { seo } from "./seo";
 import {
   copy,
   langLabel,
+  langPath,
   offerPrices,
   profile,
   USD_TO_TMT,
@@ -14,20 +16,10 @@ import {
 
 const base = import.meta.env.BASE_URL;
 
-// Русский по умолчанию для всех. Английский только если человек сам его выбрал.
-// Раньше язык сохранялся автоматически под ключом "lang", поэтому ключ новый:
-// иначе у тех, кому сайт уже открывался на английском, он так и остался бы английским.
+// Язык задаёт адрес: / русский, /tk/ туркменский, /en/ английский.
+// Выбор человека сохраняем под этим ключом: по нему главная сама открывает нужную версию
+// (короткий скрипт в seo.ts). Поисковики ничего не выбирают и видят каждый адрес как есть.
 const LANG_KEY = "lang-choice";
-
-function initialLang(): Lang {
-  try {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved === "ru" || saved === "tk" || saved === "en") return saved;
-  } catch {
-    // localStorage недоступен (приватный режим и т.п.): просто русский
-  }
-  return "ru";
-}
 
 const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
 // Цена «от»: на туркменском в манатах (по курсу USD_TO_TMT), на русском и английском в долларах.
@@ -152,19 +144,24 @@ function ProjectRow({
   );
 }
 
-export default function App() {
+export default function App({ initialLang }: { initialLang: Lang }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [copied, setCopied] = useState(false);
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
+  const [scrolled, setScrolled] = useState(false);
   const t = copy[lang];
   const [emailUser, emailDomain] = profile.email.split("@");
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.title = seo[lang].title;
   }, [lang]);
 
-  function chooseLang(code: Lang) {
+  function chooseLang(event: MouseEvent, code: Lang) {
+    // Открыть в новой вкладке: пусть сработает обычная ссылка.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
     setLang(code);
+    window.history.replaceState(null, "", langPath[code] + window.location.hash);
     try {
       localStorage.setItem(LANG_KEY, code);
     } catch {
@@ -175,8 +172,12 @@ export default function App() {
   // Шапке нужен фон, когда страница прокручена, иначе она наезжает на текст.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
+    const frame = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -223,14 +224,16 @@ export default function App() {
         </nav>
         <div className="lang mono" role="group" aria-label="Language">
           {(["ru", "tk", "en"] as const).map((code) => (
-            <button
+            <a
               key={code}
-              type="button"
-              aria-pressed={lang === code}
-              onClick={() => chooseLang(code)}
+              href={langPath[code]}
+              hrefLang={code}
+              lang={code}
+              aria-current={lang === code ? "true" : undefined}
+              onClick={(event) => chooseLang(event, code)}
             >
               {langLabel[code]}
-            </button>
+            </a>
           ))}
         </div>
       </header>
@@ -245,7 +248,8 @@ export default function App() {
             </p>
             <h1>
               {profile.name}
-              <span className="accent">.</span>
+              <span className="accent">.</span>{" "}
+              <span className="full-name">{t.fullName}</span>
             </h1>
             <p className="role mono">
               {t.role} <span className="muted">· {t.location}</span>
@@ -398,7 +402,9 @@ export default function App() {
       </main>
 
       <footer className="footer mono">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span suppressHydrationWarning>
+          © {new Date().getFullYear()} {t.fullName}
+        </span>
         <a href={profile.source} target="_blank" rel="noreferrer">
           {t.source} <Arrow />
         </a>
