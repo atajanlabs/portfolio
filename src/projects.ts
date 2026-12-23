@@ -118,7 +118,7 @@ export const projects: Project[] = [
     image: "/projects/my-project.jpg",
     links: [
       { label: "Сайт", url: "https://example.com" },
-      { label: "GitHub", url: "https://github.com/w01kn3w/..." },
+      { label: "GitHub", url: "https://github.com/atajanlabs/..." },
     ],
   },
   */

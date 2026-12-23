@@ -3,7 +3,7 @@
 export const profile = {
   name: "Atajan",
   email: "wolkannaberdiyew@gmail.com",
-  github: "https://github.com/w01kn3w",
+  github: "https://github.com/atajanlabs",
   instagram: "https://www.instagram.com/annaberdi_yev/",
   // Только в данных для поисковиков, на странице не показывается.
   linkedin: "https://www.linkedin.com/in/atajanlabs/",
@@ -11,7 +11,7 @@ export const profile = {
   phoneDisplay: "+993 61 58 18 60",
   whatsapp: "https://wa.me/99361581860",
   telegram: "https://t.me/annaberdi_yev",
-  source: "https://github.com/w01kn3w/portfolio",
+  source: "https://github.com/atajanlabs/portfolio",
 };
 
 export const stack = [
