@@ -29,6 +29,14 @@ export const stack = [
 
 export type Lang = "ru" | "tk" | "en";
 
+/** У каждого языка свой адрес, чтобы поисковики видели все три версии. */
+export const langPath: Record<Lang, string> = { ru: "/", tk: "/tk/", en: "/en/" };
+
+export function langFromPath(pathname: string): Lang {
+  const first = pathname.split("/")[1];
+  return first === "tk" || first === "en" ? first : "ru";
+}
+
 /** Подписи на переключателе языка. "tk" — код туркменского языка, на кнопке пишем TM. */
 export const langLabel: Record<Lang, string> = { ru: "ru", tk: "tm", en: "en" };
 
@@ -75,6 +83,7 @@ export interface Offer {
 
 export const copy = {
   ru: {
+    fullName: "Атаджан Аннабердиев",
     nav: { work: "Работы", services: "Услуги", about: "Обо мне", contact: "Контакт" },
     prompt: "whoami",
     role: "Full-stack разработчик · 4 года опыта",
@@ -176,7 +185,7 @@ export const copy = {
     // TODO(Atajan): если хочешь, добавь сюда условия оплаты (предоплата, этапы) и поддержку после запуска.
     aboutTitle: "Обо мне",
     about:
-      "Я Atajan, full-stack разработчик из Ашхабада, пишу код 4 года. Мне интересно доводить продукт до конца самому: спроектировать данные, написать API, собрать интерфейс и выкатить всё на сервер. Беру проекты целиком или подключаюсь к команде.",
+      "Я Атаджан Аннабердиев, программист и full-stack разработчик из Ашхабада, пишу код 4 года. Мне интересно доводить продукт до конца самому: спроектировать данные, написать API, собрать интерфейс и выкатить всё на сервер. Беру проекты целиком или подключаюсь к команде.",
     contactTitle: "Есть задача?",
     contactText: "Расскажите о проекте в паре строк, и обсудим детали.",
     copy: "Копировать",
@@ -185,6 +194,7 @@ export const copy = {
   },
   // Туркменский текст вычитан; строки, где формулировку стоит подтвердить, перечислены в PR.
   tk: {
+    fullName: "Atajan Annaberdiyev",
     nav: { work: "Işlerim", services: "Hyzmatlar", about: "Men barada", contact: "Aragatnaşyk" },
     prompt: "whoami",
     role: "Full-stack programmist · 4 ýyllyk tejribe",
@@ -285,7 +295,7 @@ export const copy = {
     ],
     aboutTitle: "Men barada",
     about:
-      "Men Atajan, Aşgabatdan full-stack programmist, 4 ýyldan bäri kod ýazýaryn. Önümi başdan ahyryna çenli özüm alyp barmagy halaýaryn: maglumatlary taslamak, API ýazmak, interfeýsi düzmek we hemmesini serwerde işe girizmek. Taslamany doly öz üstüme alýaryn ýa-da topara goşulýaryn.",
+      "Men Atajan Annaberdiyev, Aşgabatdan full-stack programmist, 4 ýyldan bäri kod ýazýaryn. Önümi başdan ahyryna çenli özüm alyp barmagy halaýaryn: maglumatlary taslamak, API ýazmak, interfeýsi düzmek we hemmesini serwerde işe girizmek. Taslamany doly öz üstüme alýaryn ýa-da topara goşulýaryn.",
     contactTitle: "Taslamaňyz barmy?",
     contactText: "Taslamaňyz barada iki-üç setirde aýdyň, jikme-jikliklerini ara alyp maslahatlaşarys.",
     copy: "Göçürmek",
@@ -293,6 +303,7 @@ export const copy = {
     source: "Çeşme kody",
   },
   en: {
+    fullName: "Atajan Annaberdiyev",
     nav: { work: "Work", services: "Services", about: "About", contact: "Contact" },
     prompt: "whoami",
     role: "Full-stack developer · 4 years",
@@ -393,7 +404,7 @@ export const copy = {
     ],
     aboutTitle: "About",
     about:
-      "I'm Atajan, a full-stack developer from Ashgabat with 4 years of experience. I like owning a product from start to finish: design the data, write the API, build the interface and ship it to a server. I take on whole projects or join an existing team.",
+      "I'm Atajan Annaberdiyev, a full-stack developer from Ashgabat with 4 years of experience. I like owning a product from start to finish: design the data, write the API, build the interface and ship it to a server. I take on whole projects or join an existing team.",
     contactTitle: "Got a project?",
     contactText: "Tell me about it in a couple of lines and we'll take it from there.",
     copy: "Copy",

@@ -191,7 +191,7 @@ a:hover .arrow {
   padding: 3px;
 }
 
-.lang button {
+.lang a {
   padding: 3px 10px;
   border-radius: 999px;
   color: var(--muted);
@@ -199,7 +199,7 @@ a:hover .arrow {
   font-size: 0.72rem;
 }
 
-.lang button[aria-pressed="true"] {
+.lang a[aria-current="true"] {
   background: var(--text);
   color: var(--bg);
 }
@@ -257,8 +257,17 @@ a:hover .arrow {
   margin-left: -0.05em;
 }
 
+.hero h1 .full-name {
+  display: block;
+  margin: 1.1em 0 0 0.21em;
+  font-size: clamp(1.6rem, 4.2vw, 2.7rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
 .role {
-  margin-top: clamp(30px, 4.4vw, 60px);
+  margin-top: clamp(16px, 2vw, 26px);
   font-size: 0.95rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
