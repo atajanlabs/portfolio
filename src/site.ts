@@ -5,6 +5,8 @@ export const profile = {
   email: "wolkannaberdiyew@gmail.com",
   github: "https://github.com/w01kn3w",
   instagram: "https://www.instagram.com/annaberdi_yev/",
+  // Только в данных для поисковиков, на странице не показывается.
+  linkedin: "https://www.linkedin.com/in/atajan-annaberdiyev-998462352/",
   phone: "+99361581860",
   phoneDisplay: "+993 61 58 18 60",
   whatsapp: "https://wa.me/99361581860",

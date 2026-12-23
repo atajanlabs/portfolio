@@ -49,7 +49,7 @@ function jsonLd(lang: Lang) {
       jobTitle: "Full-stack developer",
       address: { "@type": "PostalAddress", addressLocality: "Ashgabat", addressCountry: "TM" },
       email: `mailto:${profile.email}`,
-      sameAs: [profile.github, profile.instagram, profile.telegram],
+      sameAs: [profile.github, profile.linkedin, profile.instagram, profile.telegram],
     },
   ];
   // Название сайта Google берёт с главной.
