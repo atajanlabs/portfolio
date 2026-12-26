@@ -54,14 +54,17 @@ export const projects: Project[] = [
   },
   {
     title: "Асуда маршрут",
-    type: { ru: "GPS-приложение", tk: "GPS programmasy", en: "GPS app" },
+    type: {
+      ru: "Android-приложение · GPS",
+      tk: "Android programmasy · GPS",
+      en: "Android app · GPS",
+    },
     inProgress: true,
-    // TODO(Atajan): нужен скриншот (горизонтальный, 1600×1000): public/projects/asuda-marshrut.jpg
-    // image: "/projects/asuda-marshrut.jpg",
+    image: "/projects/asuda-marshrut.jpg",
     description: {
-      ru: "GPS-приложение, над которым я сейчас работаю.",
-      tk: "Häzir üstünde işleýän GPS programmam.",
-      en: "A GPS app I am working on right now.",
+      ru: "Приложение для водителей «Асуда Дунья»: во время рейса телефон сам передаёт место машины, поэтому отдельный GPS-трекер не нужен. Менеджер видит все машины на одной карте, а клиент получает в WhatsApp ссылку, где видны этап перевозки и примерное место груза.",
+      tk: "«Asuda Dünýä» sürüjileri üçin programma: gatnaw wagtynda telefon ulagyň ýerini özi iberýär, şonuň üçin aýratyn GPS enjamy gerek däl. Menejer ähli ulaglary bir kartada görýär, müşderi bolsa WhatsApp arkaly salgylanma alyp, daşamagyň tapgyryny we ýüküň takmynan ýerini görýär.",
+      en: "An app for Asuda Dunya drivers: during a trip the phone itself shares the truck's location, so no separate GPS tracker is needed. Managers see every truck on one map, and clients get a WhatsApp link showing the delivery stage and the cargo's approximate location.",
     },
     stack: [],
   },
