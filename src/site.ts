@@ -5,7 +5,6 @@ export const profile = {
   email: "info@atajan.org",
   github: "https://github.com/atajanlabs",
   instagram: "https://www.instagram.com/annaberdi_yev/",
-  // Только в данных для поисковиков, на странице не показывается.
   linkedin: "https://www.linkedin.com/in/atajanlabs/",
   phone: "+99361581860",
   phoneDisplay: "+993 61 58 18 60",
