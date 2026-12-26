@@ -53,6 +53,19 @@ export const projects: Project[] = [
     stack: ["React Native", "Expo", "NestJS", "PostgreSQL", "TypeScript"],
   },
   {
+    title: "Асуда маршрут",
+    type: { ru: "GPS-приложение", tk: "GPS programmasy", en: "GPS app" },
+    inProgress: true,
+    // TODO(Atajan): нужен скриншот (горизонтальный, 1600×1000): public/projects/asuda-marshrut.jpg
+    // image: "/projects/asuda-marshrut.jpg",
+    description: {
+      ru: "GPS-приложение, над которым я сейчас работаю.",
+      tk: "Häzir üstünde işleýän GPS programmam.",
+      en: "A GPS app I am working on right now.",
+    },
+    stack: [],
+  },
+  {
     title: "Asuda Dunya",
     type: {
       ru: "CRM · внутренний портал · почта",
