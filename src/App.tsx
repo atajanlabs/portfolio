@@ -394,6 +394,9 @@ export default function App({ initialLang }: { initialLang: Lang }) {
             <a href={profile.github} target="_blank" rel="noreferrer">
               GitHub <Arrow />
             </a>
+            <a href={profile.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn <Arrow />
+            </a>
             <a href={profile.instagram} target="_blank" rel="noreferrer">
               Instagram <Arrow />
             </a>
