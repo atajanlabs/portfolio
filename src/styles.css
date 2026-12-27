@@ -553,6 +553,68 @@ a:hover .arrow {
   color: var(--accent);
 }
 
+/* ---------- project page ---------- */
+
+.project h3 a:hover,
+.back:hover {
+  color: var(--accent);
+}
+
+.project-page {
+  padding-top: clamp(130px, 14vw, 180px);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--muted);
+}
+
+.project-page .section-title {
+  margin-bottom: clamp(32px, 5vw, 60px);
+  overflow-wrap: break-word;
+}
+
+.project-page-grid {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 24px clamp(28px, 5vw, 72px);
+  margin-top: clamp(32px, 5vw, 60px);
+}
+
+.project-page-grid .project-meta {
+  align-self: start;
+  padding-top: 10px;
+}
+
+.other-work {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(56px, 8vw, 100px);
+}
+
+.other-work a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+
+.other-work li:last-child a {
+  border-bottom: 1px solid var(--line);
+}
+
+.other-work strong {
+  font-size: clamp(1.3rem, 2.6vw, 1.9rem);
+  letter-spacing: -0.03em;
+}
+
+.other-work a:hover strong {
+  color: var(--accent);
+}
+
 /* ---------- about ---------- */
 
 .about {
@@ -793,7 +855,8 @@ a:hover .arrow {
 @media (max-width: 900px) {
   .project,
   .projects > div:nth-child(even) .project,
-  .about-grid {
+  .about-grid,
+  .project-page-grid {
     grid-template-columns: 1fr;
   }
 

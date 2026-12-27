@@ -1,7 +1,7 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import Orbit from "./Orbit";
-import { projects, type Project, type Text } from "./projects";
-import { seo } from "./seo";
+import { pagePath, pick, projects, type Project } from "./projects";
+import { pageSeo } from "./seo";
 import {
   copy,
   langLabel,
@@ -21,7 +21,6 @@ const base = import.meta.env.BASE_URL;
 // (короткий скрипт в seo.ts). Поисковики ничего не выбирают и видят каждый адрес как есть.
 const LANG_KEY = "lang-choice";
 
-const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
 // Цена «от»: на туркменском в манатах (по курсу USD_TO_TMT), на русском и английском в долларах.
 function formatPrice(id: OfferId, lang: Lang): string | null {
   const p = offerPrices[id];
@@ -58,13 +57,13 @@ function Arrow() {
   );
 }
 
-function Cover({ project, lang }: { project: Project; lang: Lang }) {
+function Cover({ project, lang, eager }: { project: Project; lang: Lang; eager?: boolean }) {
   if (project.image)
     return (
       <img
         src={asset(project.image)}
         alt={project.title}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
         decoding="async"
       />
     );
@@ -121,7 +120,9 @@ function ProjectRow({
             </span>
           )}
         </div>
-        <h3>{project.title}</h3>
+        <h3>
+          <a href={pagePath(lang, project)}>{project.title}</a>
+        </h3>
         <p>{pick(project.description, lang)}</p>
         {project.stack.length > 0 && (
           <ul className="chips mono" aria-label="Stack">
@@ -130,38 +131,236 @@ function ProjectRow({
             ))}
           </ul>
         )}
-        {project.links && project.links.length > 0 && (
-          <div className="project-links">
-            {project.links.map((link) => (
-              <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
-                {link.label} <Arrow />
-              </a>
-            ))}
-          </div>
-        )}
+        <div className="project-links">
+          <a href={pagePath(lang, project)}>{t.projectPage}</a>
+          <ExternalLinks project={project} />
+        </div>
       </div>
     </article>
   );
 }
 
-export default function App({ initialLang }: { initialLang: Lang }) {
+function ExternalLinks({ project }: { project: Project }) {
+  return project.links?.map((link) => (
+    <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+      {link.label} <Arrow />
+    </a>
+  ));
+}
+
+/** Содержимое страницы /projects/<slug>/. Контакты под ним общие с главной. */
+function ProjectPage({ project, lang }: { project: Project; lang: Lang }) {
+  const t = copy[lang];
+  return (
+    <>
+      <article className="section project-page">
+        <a className="back mono" href={`${langPath[lang]}#work`}>
+          ← {t.allWork}
+        </a>
+        <h1 className="section-title">{project.title}</h1>
+        <div className="project-media">
+          <Cover project={project} lang={lang} eager />
+        </div>
+        <div className="project-page-grid">
+          <div className="project-meta mono">
+            <span>{pick(project.type, lang)}</span>
+            {project.year && <span>{project.year}</span>}
+            {project.inProgress && (
+              <span className="badge">
+                <i /> {t.inProgress}
+              </span>
+            )}
+          </div>
+          <div>
+            <p className="about-text">{pick(project.description, lang)}</p>
+            {project.stack.length > 0 && (
+              <ul className="chips mono" aria-label="Stack">
+                {project.stack.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {project.links && project.links.length > 0 && (
+              <div className="project-links">
+                <ExternalLinks project={project} />
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+      <nav className="section other-work" aria-label={t.otherWork}>
+        <p className="label mono">// {t.otherWork}</p>
+        <ul>
+          {projects
+            .filter((other) => other !== project)
+            .map((other) => (
+              <li key={other.slug}>
+                <a href={pagePath(lang, other)}>
+                  <strong>{other.title}</strong>
+                  <span className="mono muted">{pick(other.type, lang)}</span>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </nav>
+    </>
+  );
+}
+
+function Home({ lang }: { lang: Lang }) {
+  const t = copy[lang];
+  return (
+    <>
+      <section className="hero">
+        <Orbit />
+        <div className="hero-inner">
+          <p className="prompt mono">
+            <span className="accent">~</span> $ {t.prompt}
+            <span className="caret" aria-hidden="true" />
+          </p>
+          <h1>
+            {profile.name}
+            <span className="accent">.</span>{" "}
+            <span className="full-name">{t.fullName}</span>
+          </h1>
+          <p className="role mono">
+            {t.role} <span className="muted">· {t.location}</span>
+          </p>
+          <p className="lead">{t.lead}</p>
+          <p className="now mono">
+            <i aria-hidden="true" />
+            <span className="muted">{t.now}:</span> {t.nowText}
+          </p>
+          <div className="actions">
+            <a className="button primary" href="#work">
+              {t.ctaWork}
+            </a>
+            <a className="button" href="#contact">
+              {t.ctaContact}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div className="ticker mono" aria-hidden="true">
+        <div>
+          {[...stack, ...stack].map((item, i) => (
+            <span key={i}>{item}</span>
+          ))}
+        </div>
+      </div>
+
+      <section id="work" className="section">
+        <h2 className="section-title" data-reveal>
+          {t.workTitle} <sup className="mono">({pad(projects.length)})</sup>
+        </h2>
+        <div className="projects">
+          {projects.map((project, index) => (
+            <div key={project.title} data-reveal>
+              <ProjectRow project={project} index={index} lang={lang} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="services" className="section offers-section">
+        <h2 className="section-title" data-reveal>
+          {t.servicesTitle}
+        </h2>
+        <p className="offers-lead" data-reveal>
+          {t.servicesLead}
+        </p>
+        <ul className="offers">
+          {t.offers.map((offer, i) => (
+            <li key={offer.id} className="offer" data-reveal>
+              <span className="mono accent">{pad(i + 1)}</span>
+              <h3>{offer.title}</h3>
+              <p>{offer.text}</p>
+              <ul className="chips mono">
+                {offer.includes.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <dl className="offer-terms">
+                <div>
+                  <dt className="mono">{t.priceLabel}</dt>
+                  <dd>{formatPrice(offer.id, lang) ?? t.priceEmpty}</dd>
+                </div>
+                <div>
+                  <dt className="mono">{t.timeLabel}</dt>
+                  <dd>{formatTime(offer.id, lang) ?? t.timeEmpty}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+
+        <p className="label mono process-label" data-reveal>
+          // {t.processTitle}
+        </p>
+        <ol className="process" data-reveal>
+          {t.process.map((step, i) => (
+            <li key={step.title}>
+              <span className="mono accent">{pad(i + 1)}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="actions" data-reveal>
+          <a className="button primary" href="#contact">
+            {t.ctaContact}
+          </a>
+        </div>
+      </section>
+
+      <section id="about" className="section about">
+        <h2 className="section-title" data-reveal>
+          {t.aboutTitle}
+        </h2>
+        <div className="about-grid" data-reveal>
+          <p className="about-text">{t.about}</p>
+          <div>
+            <p className="label mono">// {t.doTitle}</p>
+            <ul className="services">
+              {t.services.map((service, i) => (
+                <li key={service.title}>
+                  <span className="mono accent">{pad(i + 1)}</span>
+                  <div>
+                    <h3>{service.title}</h3>
+                    <p>{service.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Без project это главная, с project страница этого проекта. */
+export default function App({ initialLang, project }: { initialLang: Lang; project?: Project }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const t = copy[lang];
+  // Разделы главной: на странице проекта ссылки на них ведут обратно на главную.
+  const home = project ? langPath[lang] : "";
   const [emailUser, emailDomain] = profile.email.split("@");
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = seo[lang].title;
-  }, [lang]);
+    document.title = pageSeo(lang, project).title;
+  }, [lang, project]);
 
   function chooseLang(event: MouseEvent, code: Lang) {
     // Открыть в новой вкладке: пусть сработает обычная ссылка.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     setLang(code);
-    window.history.replaceState(null, "", langPath[code] + window.location.hash);
+    window.history.replaceState(null, "", pagePath(code, project) + window.location.hash);
     try {
       localStorage.setItem(LANG_KEY, code);
     } catch {
@@ -209,24 +408,24 @@ export default function App({ initialLang }: { initialLang: Lang }) {
 
   return (
     <>
-      <a className="skip" href="#work">
+      <a className="skip" href={project ? "#top" : "#work"}>
         Skip to content
       </a>
       <header className={scrolled ? "topbar is-scrolled" : "topbar"}>
-        <a className="brand mono" href="#top">
+        <a className="brand mono" href={home || "#top"}>
           atajan<span className="accent">.</span>org
         </a>
         <nav aria-label="Main">
-          <a href="#work">{t.nav.work}</a>
-          <a href="#services">{t.nav.services}</a>
-          <a href="#about">{t.nav.about}</a>
+          <a href={`${home}#work`}>{t.nav.work}</a>
+          <a href={`${home}#services`}>{t.nav.services}</a>
+          <a href={`${home}#about`}>{t.nav.about}</a>
           <a href="#contact">{t.nav.contact}</a>
         </nav>
         <div className="lang mono" role="group" aria-label="Language">
           {(["ru", "tk", "en"] as const).map((code) => (
             <a
               key={code}
-              href={langPath[code]}
+              href={pagePath(code, project)}
               hrefLang={code}
               lang={code}
               aria-current={lang === code ? "true" : undefined}
@@ -239,131 +438,7 @@ export default function App({ initialLang }: { initialLang: Lang }) {
       </header>
 
       <main id="top">
-        <section className="hero">
-          <Orbit />
-          <div className="hero-inner">
-            <p className="prompt mono">
-              <span className="accent">~</span> $ {t.prompt}
-              <span className="caret" aria-hidden="true" />
-            </p>
-            <h1>
-              {profile.name}
-              <span className="accent">.</span>{" "}
-              <span className="full-name">{t.fullName}</span>
-            </h1>
-            <p className="role mono">
-              {t.role} <span className="muted">· {t.location}</span>
-            </p>
-            <p className="lead">{t.lead}</p>
-            <p className="now mono">
-              <i aria-hidden="true" />
-              <span className="muted">{t.now}:</span> {t.nowText}
-            </p>
-            <div className="actions">
-              <a className="button primary" href="#work">
-                {t.ctaWork}
-              </a>
-              <a className="button" href="#contact">
-                {t.ctaContact}
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <div className="ticker mono" aria-hidden="true">
-          <div>
-            {[...stack, ...stack].map((item, i) => (
-              <span key={i}>{item}</span>
-            ))}
-          </div>
-        </div>
-
-        <section id="work" className="section">
-          <h2 className="section-title" data-reveal>
-            {t.workTitle} <sup className="mono">({pad(projects.length)})</sup>
-          </h2>
-          <div className="projects">
-            {projects.map((project, index) => (
-              <div key={project.title} data-reveal>
-                <ProjectRow project={project} index={index} lang={lang} />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="services" className="section offers-section">
-          <h2 className="section-title" data-reveal>
-            {t.servicesTitle}
-          </h2>
-          <p className="offers-lead" data-reveal>
-            {t.servicesLead}
-          </p>
-          <ul className="offers">
-            {t.offers.map((offer, i) => (
-              <li key={offer.id} className="offer" data-reveal>
-                <span className="mono accent">{pad(i + 1)}</span>
-                <h3>{offer.title}</h3>
-                <p>{offer.text}</p>
-                <ul className="chips mono">
-                  {offer.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                <dl className="offer-terms">
-                  <div>
-                    <dt className="mono">{t.priceLabel}</dt>
-                    <dd>{formatPrice(offer.id, lang) ?? t.priceEmpty}</dd>
-                  </div>
-                  <div>
-                    <dt className="mono">{t.timeLabel}</dt>
-                    <dd>{formatTime(offer.id, lang) ?? t.timeEmpty}</dd>
-                  </div>
-                </dl>
-              </li>
-            ))}
-          </ul>
-
-          <p className="label mono process-label" data-reveal>
-            // {t.processTitle}
-          </p>
-          <ol className="process" data-reveal>
-            {t.process.map((step, i) => (
-              <li key={step.title}>
-                <span className="mono accent">{pad(i + 1)}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="actions" data-reveal>
-            <a className="button primary" href="#contact">
-              {t.ctaContact}
-            </a>
-          </div>
-        </section>
-
-        <section id="about" className="section about">
-          <h2 className="section-title" data-reveal>
-            {t.aboutTitle}
-          </h2>
-          <div className="about-grid" data-reveal>
-            <p className="about-text">{t.about}</p>
-            <div>
-              <p className="label mono">// {t.doTitle}</p>
-              <ul className="services">
-                {t.services.map((service, i) => (
-                  <li key={service.title}>
-                    <span className="mono accent">{pad(i + 1)}</span>
-                    <div>
-                      <h3>{service.title}</h3>
-                      <p>{service.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
+        {project ? <ProjectPage project={project} lang={lang} /> : <Home lang={lang} />}
 
         <section id="contact" className="section contact">
           <p className="label mono" data-reveal>

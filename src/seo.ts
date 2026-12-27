@@ -1,7 +1,8 @@
-import { copy, langPath, profile, type Lang } from "./site";
+import { pagePath, pick, type Project } from "./projects";
+import { copy, profile, type Lang } from "./site";
 
 // То, что видят поисковики и превью ссылок. Для каждого языка своя страница.
-const SITE = "https://atajan.org";
+export const SITE = "https://atajan.org";
 const langs = ["ru", "tk", "en"] as const;
 
 export const seo: Record<Lang, { title: string; description: string; locale: string }> = {
@@ -28,8 +29,46 @@ export const seo: Record<Lang, { title: string; description: string; locale: str
 const escape = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-function jsonLd(lang: Lang) {
-  const url = SITE + langPath[lang];
+/** Заголовок и описание главной или страницы проекта. */
+export function pageSeo(lang: Lang, project?: Project) {
+  if (!project) return seo[lang];
+  return {
+    title: `${project.title} — ${pick(project.type, lang)} | ${copy[lang].fullName}`,
+    description: pick(project.description, lang),
+    locale: seo[lang].locale,
+  };
+}
+
+function projectJsonLd(lang: Lang, project: Project) {
+  const url = SITE + pagePath(lang, project);
+  return [
+    {
+      "@type": "CreativeWork",
+      "@id": `${url}#project`,
+      url,
+      name: project.title,
+      description: pick(project.description, lang),
+      inLanguage: lang,
+      ...(project.image && { image: new URL(project.image, SITE).href }),
+      creator: {
+        "@type": "Person",
+        "@id": `${SITE}/#person`,
+        name: copy[lang].fullName,
+        url: `${SITE}/`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: copy[lang].fullName, item: SITE + pagePath(lang) },
+        { "@type": "ListItem", position: 2, name: project.title, item: url },
+      ],
+    },
+  ];
+}
+
+function homeJsonLd(lang: Lang) {
+  const url = SITE + pagePath(lang);
   const graph: object[] = [
     {
       "@type": "ProfilePage",
@@ -60,6 +99,11 @@ function jsonLd(lang: Lang) {
       alternateName: [copy.ru.fullName, "atajan.org"],
       url: `${SITE}/`,
     });
+  return graph;
+}
+
+function jsonLd(lang: Lang, project?: Project) {
+  const graph = project ? projectJsonLd(lang, project) : homeJsonLd(lang);
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
@@ -67,25 +111,30 @@ function jsonLd(lang: Lang) {
 const restoreChoice =
   'try{var l=localStorage.getItem("lang-choice");if(l==="tk"||l==="en")location.replace("/"+l+"/"+location.hash)}catch(e){}';
 
-export function headHtml(lang: Lang) {
-  const { title, description, locale } = seo[lang];
-  const url = SITE + langPath[lang];
+export function headHtml(lang: Lang, project?: Project) {
+  const { title, description, locale } = pageSeo(lang, project);
+  const url = SITE + pagePath(lang, project);
+  const image = new URL(project?.image ?? "/social-card.png", SITE).href;
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${langPath[l]}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}/" />`,
-    `<meta property="og:type" content="profile" />`,
+    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pagePath(l, project)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${pagePath("ru", project)}" />`,
+    `<meta property="og:type" content="${project ? "website" : "profile"}" />`,
     `<meta property="og:locale" content="${locale}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/social-card.png" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image" content="${image}" />`,
+    ...(project?.image
+      ? []
+      : [
+          `<meta property="og:image:width" content="1200" />`,
+          `<meta property="og:image:height" content="630" />`,
+        ]),
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<script type="application/ld+json">${jsonLd(lang)}</script>`,
-    ...(lang === "ru" ? [`<script>${restoreChoice}</script>`] : []),
+    `<script type="application/ld+json">${jsonLd(lang, project)}</script>`,
+    ...(lang === "ru" && !project ? [`<script>${restoreChoice}</script>`] : []),
   ].join("\n    ");
 }

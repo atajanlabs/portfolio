@@ -96,6 +96,9 @@ export const copy = {
     ctaContact: "Написать мне",
     workTitle: "Работы",
     inProgress: "в разработке",
+    projectPage: "Страница проекта",
+    allWork: "Все работы",
+    otherWork: "Другие работы",
     doTitle: "Что я делаю",
     services: [
       {
@@ -207,6 +210,9 @@ export const copy = {
     ctaContact: "Maňa ýazyň",
     workTitle: "Işlerim",
     inProgress: "işlenilýär",
+    projectPage: "Taslamanyň sahypasy",
+    allWork: "Ähli işlerim",
+    otherWork: "Beýleki işlerim",
     doTitle: "Näme edýärin",
     services: [
       {
@@ -316,6 +322,9 @@ export const copy = {
     ctaContact: "Get in touch",
     workTitle: "Work",
     inProgress: "in progress",
+    projectPage: "Project page",
+    allWork: "All work",
+    otherWork: "Other work",
     doTitle: "What I do",
     services: [
       {

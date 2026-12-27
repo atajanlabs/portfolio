@@ -8,9 +8,14 @@
      В поле image пиши путь без "public": "/projects/crm.jpg".
   3. Сохрани и закоммить в main. GitHub сам соберёт и опубликует сайт.
 
+  У каждого проекта есть своя страница /projects/<slug>/ на трёх языках. Она и sitemap.xml
+  создаются при сборке сами.
+
   Порядок на сайте такой же, как порядок в списке. Поля с "?" необязательные.
   Если нет картинки, на сайте будет аккуратная обложка с названием проекта.
 */
+
+import { langPath, type Lang } from "./site";
 
 /** Текст на трёх языках. Если перевода нет, показывается русский. */
 export type Text = { ru: string; tk?: string; en?: string };
@@ -22,6 +27,8 @@ export interface ProjectLink {
 
 export interface Project {
   title: string;
+  /** Адрес страницы проекта латиницей: "crm" даёт atajan.org/projects/crm/. После публикации не меняй. */
+  slug: string;
   /** Тип проекта, коротко: "Android-приложение", "CRM-система", "Сайт" */
   type: Text;
   /** Год или период: "2025", "2024–2025" */
@@ -37,9 +44,22 @@ export interface Project {
   links?: ProjectLink[];
 }
 
+/** Показывает русский текст, если перевода нет. */
+export const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
+
+/** Адрес главной или страницы проекта на нужном языке. */
+export const pagePath = (lang: Lang, project?: Project) =>
+  langPath[lang] + (project ? `projects/${project.slug}/` : "");
+
+export function projectFromPath(pathname: string): Project | undefined {
+  const slug = pathname.match(/\/projects\/([^/]+)/)?.[1];
+  return projects.find((project) => project.slug === slug);
+}
+
 export const projects: Project[] = [
   {
     title: "Tayyn Hyzmat",
+    slug: "tayyn-hyzmat",
     type: { ru: "Android-приложение", tk: "Android programmasy", en: "Android app" },
     inProgress: true,
     // TODO(Atajan): нужен скриншот. Положи его в public/projects/tayyn-hyzmat.jpg
@@ -54,6 +74,7 @@ export const projects: Project[] = [
   },
   {
     title: "Асуда маршрут",
+    slug: "asuda-marshrut",
     type: {
       ru: "Android-приложение · GPS",
       tk: "Android programmasy · GPS",
@@ -70,6 +91,7 @@ export const projects: Project[] = [
   },
   {
     title: "Asuda Dunya",
+    slug: "asuda-dunya",
     type: {
       ru: "CRM · внутренний портал · почта",
       tk: "CRM · içerki portal · poçta",
@@ -86,6 +108,7 @@ export const projects: Project[] = [
   },
   {
     title: "TagStyle",
+    slug: "tagstyle",
     type: {
       ru: "Интернет-магазин · доработка",
       tk: "Onlaýn dükan · kämilleşdirme",
@@ -102,6 +125,7 @@ export const projects: Project[] = [
   },
   {
     title: "Atajan Labs",
+    slug: "atajan-labs",
     type: {
       ru: "Telegram-бот · админ-панель · API",
       tk: "Telegram bot · admin panel · API",
@@ -123,6 +147,7 @@ export const projects: Project[] = [
   /* ШАБЛОН: скопируй, убери /* и *\/ вокруг, заполни.
   {
     title: "Название проекта",
+    slug: "my-project",
     type: { ru: "CRM-система", tk: "CRM ulgamy", en: "CRM system" },
     year: "2025",
     description: {
