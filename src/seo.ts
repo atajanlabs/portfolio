@@ -6,15 +6,15 @@ const langs = ["ru", "tk", "en"] as const;
 
 export const seo: Record<Lang, { title: string; description: string; locale: string }> = {
   ru: {
-    title: "Атаджан Аннабердиев — full-stack разработчик, Ашхабад",
+    title: "Разработка сайтов в Ашхабаде — Атаджан Аннабердиев",
     description:
-      "Атаджан Аннабердиев (Atajan Annaberdiyev), программист из Ашхабада. Сайты, мобильные приложения, бэкенды и Telegram-боты: React Native, NestJS, PostgreSQL.",
+      "Создание сайтов, интернет-магазинов, мобильных приложений и Telegram-ботов в Ашхабаде и по Туркменистану. Программист Атаджан Аннабердиев (Atajan Annaberdiyev).",
     locale: "ru_RU",
   },
   tk: {
-    title: "Atajan Annaberdiyev — full-stack programmist, Aşgabat",
+    title: "Aşgabatda saýt döretmek — Atajan Annaberdiyev",
     description:
-      "Atajan Annaberdiyev, Aşgabatdan full-stack programmist. Saýtlar, mobil programmalar, backend we Telegram botlar: React Native, NestJS, PostgreSQL.",
+      "Aşgabatda we Türkmenistanda web saýt ýasamak: saýtlar, onlaýn dükanlar, mobil programmalar we Telegram botlar. Programmist Atajan Annaberdiyev.",
     locale: "tk_TM",
   },
   en: {
