@@ -18,7 +18,7 @@
 
 Тексты страниц `/services/<slug>/` лежат в `src/services.ts`, цены на них берутся из `offerPrices`.
 
-Чтобы включить Яндекс Метрику, впиши номер счётчика в `metrikaId` (`src/site.ts`) и создай в Метрике цели типа «JavaScript-событие»: `whatsapp`, `telegram`, `phone`, `email`.
+Номер счётчика Яндекс Метрики лежит в `metrikaId` (`src/site.ts`), `null` его выключает. Нажатия на контакты приходят в Метрику целями типа «JavaScript-событие»: `whatsapp`, `telegram`, `phone`, `email`.
 
 ## Цены и языки
 

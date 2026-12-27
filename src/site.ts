@@ -13,8 +13,8 @@ export const profile = {
   source: "https://github.com/atajanlabs/portfolio",
 };
 
-/** Номер счётчика Яндекс Метрики (metrika.yandex.ru). Пока null, счётчик выключен. */
-export const metrikaId: number | null = null;
+/** Номер счётчика Яндекс Метрики (metrika.yandex.ru). null выключает счётчик. */
+export const metrikaId: number | null = 116011006;
 
 export const stack = [
   "TypeScript",
