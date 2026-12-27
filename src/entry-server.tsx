@@ -1,17 +1,23 @@
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import App from "./App";
-import { headHtml } from "./seo";
+import { pagePath, projects } from "./projects";
+import { headHtml, SITE } from "./seo";
 import { langPath, type Lang } from "./site";
 
 // Готовые страницы для сборки: scripts/prerender.mjs раскладывает их по dist.
-export const pages = (Object.keys(langPath) as Lang[]).map((lang) => ({
-  lang,
-  path: langPath[lang],
-  head: headHtml(lang),
-  body: renderToString(
-    <StrictMode>
-      <App initialLang={lang} />
-    </StrictMode>,
-  ),
-}));
+const langs = Object.keys(langPath) as Lang[];
+
+export const pages = [undefined, ...projects].flatMap((project) =>
+  langs.map((lang) => ({
+    lang,
+    path: pagePath(lang, project),
+    url: SITE + pagePath(lang, project),
+    head: headHtml(lang, project),
+    body: renderToString(
+      <StrictMode>
+        <App initialLang={lang} project={project} />
+      </StrictMode>,
+    ),
+  })),
+);

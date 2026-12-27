@@ -1,13 +1,17 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
+import { projectFromPath } from "./projects";
 import { langFromPath } from "./site";
 import "./styles.css";
 
 const root = document.getElementById("root")!;
 const app = (
   <StrictMode>
-    <App initialLang={langFromPath(window.location.pathname)} />
+    <App
+      initialLang={langFromPath(window.location.pathname)}
+      project={projectFromPath(window.location.pathname)}
+    />
   </StrictMode>
 );
 
