@@ -1,4 +1,4 @@
-// Записывает в dist готовый HTML главной и страниц проектов на каждом языке и sitemap.xml.
+// Записывает в dist готовый HTML главной, страниц услуг и проектов на каждом языке и sitemap.xml.
 // Так текст видят и поисковики, которые не выполняют JavaScript.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pages } from "../node_modules/.prerender/entry-server.js";
@@ -11,7 +11,7 @@ function replaceOnce(html, pattern, value) {
 }
 
 if (new Set(pages.map((page) => page.path)).size !== pages.length)
-  throw new Error("Два проекта с одинаковым slug в src/projects.ts");
+  throw new Error("Одинаковый slug у двух проектов (src/projects.ts) или услуг (src/services.ts)");
 
 for (const { lang, path, head, body } of pages) {
   let html = replaceOnce(template, /<html lang="ru">/, `<html lang="${lang}">`);

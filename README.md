@@ -10,7 +10,15 @@
 
 Это можно сделать прямо на github.com: «Add file → Upload files» для картинки и карандаш «Edit» для `src/projects.ts`.
 
+Чтобы на странице проекта появился подробный кейс, заполни `task`, `features`, `result`, `gallery` и `review` (пример: «Асуда маршрут»). Незаполненные блоки не показываются.
+
 Имя, почта, соцсети, стек и все тексты страницы лежат в `src/site.ts`. Заголовок и описание для Google лежат в `src/seo.ts`.
+
+## Страницы услуг и счётчик
+
+Тексты страниц `/services/<slug>/` лежат в `src/services.ts`, цены на них берутся из `offerPrices`.
+
+Чтобы включить Яндекс Метрику, впиши номер счётчика в `metrikaId` (`src/site.ts`) и создай в Метрике цели типа «JavaScript-событие»: `whatsapp`, `telegram`, `phone`, `email`.
 
 ## Цены и языки
 
@@ -31,6 +39,7 @@ npm run check   # линтер + сборка
 ```
 public/projects/   картинки проектов
 src/projects.ts    список проектов
+src/services.ts    страницы услуг
 src/site.ts        контакты, стек, услуги, тексты RU/TM/EN
 src/seo.ts         заголовки и описания для поисковиков
 src/App.tsx        страница

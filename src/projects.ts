@@ -15,7 +15,7 @@
   Если нет картинки, на сайте будет аккуратная обложка с названием проекта.
 */
 
-import { langPath, type Lang } from "./site";
+import type { Lang } from "./site";
 
 /** Текст на трёх языках. Если перевода нет, показывается русский. */
 export type Text = { ru: string; tk?: string; en?: string };
@@ -42,19 +42,22 @@ export interface Project {
   /** Путь к картинке из public/, например "/projects/crm.jpg" */
   image?: string;
   links?: ProjectLink[];
+
+  // Подробный кейс на странице проекта. Все поля необязательные: пустых блоков на сайте не будет.
+  /** Какую задачу нужно было решить */
+  task?: Text;
+  /** Что сделано, по частям */
+  features?: { title: Text; text: Text }[];
+  /** Что изменилось для клиента. Только настоящие факты и цифры. */
+  result?: Text;
+  /** Экраны проекта. Данные клиентов на них замени вымышленными. */
+  gallery?: { image: string; caption: Text }[];
+  /** Отзыв клиента, опубликованный с его согласия */
+  review?: { quote: Text; author: string; role: Text };
 }
 
 /** Показывает русский текст, если перевода нет. */
 export const pick = (text: Text, lang: Lang) => (lang !== "ru" && text[lang]) || text.ru;
-
-/** Адрес главной или страницы проекта на нужном языке. */
-export const pagePath = (lang: Lang, project?: Project) =>
-  langPath[lang] + (project ? `projects/${project.slug}/` : "");
-
-export function projectFromPath(pathname: string): Project | undefined {
-  const slug = pathname.match(/\/projects\/([^/]+)/)?.[1];
-  return projects.find((project) => project.slug === slug);
-}
 
 export const projects: Project[] = [
   {
@@ -87,6 +90,37 @@ export const projects: Project[] = [
       tk: "«Asuda Dünýä» sürüjileri üçin programma: gatnaw wagtynda telefon ulagyň ýerini özi iberýär, şonuň üçin aýratyn GPS enjamy gerek däl. Menejer ähli ulaglary bir kartada görýär, müşderi bolsa WhatsApp arkaly salgylanma alyp, daşamagyň tapgyryny we ýüküň takmynan ýerini görýär.",
       en: "An app for Asuda Dunya drivers: during a trip the phone itself shares the truck's location, so no separate GPS tracker is needed. Managers see every truck on one map, and clients get a WhatsApp link showing the delivery stage and the cargo's approximate location.",
     },
+    task: {
+      ru: "Видеть, где едет каждая машина, и не ставить на неё отдельный GPS-трекер. А клиенту показывать, на каком этапе его груз.",
+      tk: "Her ulagyň nirede barýandygyny aýratyn GPS enjamyny goýmazdan görmek. Müşderä bolsa ýüküniň haýsy tapgyrdadygyny görkezmek.",
+      en: "See where every truck is without fitting it with a separate GPS tracker, and show clients what stage their cargo is at.",
+    },
+    features: [
+      {
+        title: { ru: "Водителю", tk: "Sürüjä", en: "For the driver" },
+        text: {
+          ru: "Открывает рейс по ссылке и проводит пальцем вправо, чтобы начать. Место передаётся только во время рейса. Интерфейс на русском и туркменском.",
+          tk: "Gatnawy salgylanma arkaly açýar we başlamak üçin barmagyny saga süýşürýär. Ýerleşýän ýeri diňe gatnaw wagtynda iberilýär. Interfeýsi rus we türkmen dillerinde.",
+          en: "Opens the trip from a link and swipes right to start. Location is shared only during the trip. The interface is in Russian and Turkmen.",
+        },
+      },
+      {
+        title: { ru: "Менеджеру", tk: "Menejere", en: "For the manager" },
+        text: {
+          ru: "Видит все машины на одной карте. Если машина молчит больше трёх часов, её подпись на карте краснеет.",
+          tk: "Ähli ulaglary bir kartada görýär. Ulagdan üç sagatdan köp habar gelmese, kartadaky ýazgysy gyzarýar.",
+          en: "Sees every truck on one map. If a truck has been silent for more than three hours, its label turns red.",
+        },
+      },
+      {
+        title: { ru: "Клиенту", tk: "Müşderä", en: "For the client" },
+        text: {
+          ru: "Получает в WhatsApp ссылку с открыткой и видит этап перевозки и примерное место груза. Менеджер отправляет сообщение одной кнопкой.",
+          tk: "WhatsApp arkaly açyk hatly salgylanma alýar, daşamagyň tapgyryny we ýüküň takmynan ýerini görýär. Menejer habary bir düwme bilen iberýär.",
+          en: "Gets a WhatsApp link with a postcard and sees the delivery stage and the cargo's approximate location. The manager sends the message with one button.",
+        },
+      },
+    ],
     stack: [],
   },
   {
@@ -104,6 +138,8 @@ export const projects: Project[] = [
     },
     stack: [],
     image: "/projects/asuda-dunya.jpg",
+    // TODO(Atajan): главный кейс. Нужны task, features, result, gallery (экраны CRM
+    // с вымышленными данными) и review. Пример заполнения выше, у «Асуда маршрут».
     links: [{ label: "asudadunya.com", url: "https://asudadunya.com" }],
   },
   {

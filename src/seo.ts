@@ -1,4 +1,6 @@
-import { pagePath, pick, type Project } from "./projects";
+import { pagePath, type Page } from "./pages";
+import { pick, type Project } from "./projects";
+import type { Service } from "./services";
 import { copy, profile, type Lang } from "./site";
 
 // То, что видят поисковики и превью ссылок. Для каждого языка своя страница.
@@ -29,9 +31,18 @@ export const seo: Record<Lang, { title: string; description: string; locale: str
 const escape = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
-/** Заголовок и описание главной или страницы проекта. */
-export function pageSeo(lang: Lang, project?: Project) {
-  if (!project) return seo[lang];
+/** Заголовок и описание страницы. */
+export function pageSeo(lang: Lang, page?: Page) {
+  if (!page) return seo[lang];
+  if ("service" in page) {
+    const { seoTitle, description } = page.service.text[lang];
+    return {
+      title: `${seoTitle} | ${copy[lang].fullName}`,
+      description,
+      locale: seo[lang].locale,
+    };
+  }
+  const { project } = page;
   return {
     title: `${project.title} — ${pick(project.type, lang)} | ${copy[lang].fullName}`,
     description: pick(project.description, lang),
@@ -39,8 +50,40 @@ export function pageSeo(lang: Lang, project?: Project) {
   };
 }
 
+const personJsonLd = (lang: Lang) => ({
+  "@type": "Person",
+  "@id": `${SITE}/#person`,
+  name: copy[lang].fullName,
+  url: `${SITE}/`,
+});
+
+const breadcrumbs = (lang: Lang, name: string, url: string) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: copy[lang].fullName, item: SITE + pagePath(lang) },
+    { "@type": "ListItem", position: 2, name, item: url },
+  ],
+});
+
+function serviceJsonLd(lang: Lang, service: Service) {
+  const url = SITE + pagePath(lang, { service });
+  const { title, description } = service.text[lang];
+  return [
+    {
+      "@type": "Service",
+      "@id": `${url}#service`,
+      url,
+      name: title,
+      description,
+      areaServed: { "@type": "Country", name: "Turkmenistan" },
+      provider: personJsonLd(lang),
+    },
+    breadcrumbs(lang, title, url),
+  ];
+}
+
 function projectJsonLd(lang: Lang, project: Project) {
-  const url = SITE + pagePath(lang, project);
+  const url = SITE + pagePath(lang, { project });
   return [
     {
       "@type": "CreativeWork",
@@ -50,20 +93,9 @@ function projectJsonLd(lang: Lang, project: Project) {
       description: pick(project.description, lang),
       inLanguage: lang,
       ...(project.image && { image: new URL(project.image, SITE).href }),
-      creator: {
-        "@type": "Person",
-        "@id": `${SITE}/#person`,
-        name: copy[lang].fullName,
-        url: `${SITE}/`,
-      },
+      creator: personJsonLd(lang),
     },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: copy[lang].fullName, item: SITE + pagePath(lang) },
-        { "@type": "ListItem", position: 2, name: project.title, item: url },
-      ],
-    },
+    breadcrumbs(lang, project.title, url),
   ];
 }
 
@@ -102,8 +134,12 @@ function homeJsonLd(lang: Lang) {
   return graph;
 }
 
-function jsonLd(lang: Lang, project?: Project) {
-  const graph = project ? projectJsonLd(lang, project) : homeJsonLd(lang);
+function jsonLd(lang: Lang, page?: Page) {
+  const graph = !page
+    ? homeJsonLd(lang)
+    : "service" in page
+      ? serviceJsonLd(lang, page.service)
+      : projectJsonLd(lang, page.project);
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
@@ -111,30 +147,31 @@ function jsonLd(lang: Lang, project?: Project) {
 const restoreChoice =
   'try{var l=localStorage.getItem("lang-choice");if(l==="tk"||l==="en")location.replace("/"+l+"/"+location.hash)}catch(e){}';
 
-export function headHtml(lang: Lang, project?: Project) {
-  const { title, description, locale } = pageSeo(lang, project);
-  const url = SITE + pagePath(lang, project);
-  const image = new URL(project?.image ?? "/social-card.png", SITE).href;
+export function headHtml(lang: Lang, page?: Page) {
+  const { title, description, locale } = pageSeo(lang, page);
+  const url = SITE + pagePath(lang, page);
+  const cover = page && "project" in page ? page.project.image : undefined;
+  const image = new URL(cover ?? "/social-card.png", SITE).href;
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pagePath(l, project)}" />`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}${pagePath("ru", project)}" />`,
-    `<meta property="og:type" content="${project ? "website" : "profile"}" />`,
+    ...langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${pagePath(l, page)}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${pagePath("ru", page)}" />`,
+    `<meta property="og:type" content="${page ? "website" : "profile"}" />`,
     `<meta property="og:locale" content="${locale}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${image}" />`,
-    ...(project?.image
+    ...(cover
       ? []
       : [
           `<meta property="og:image:width" content="1200" />`,
           `<meta property="og:image:height" content="630" />`,
         ]),
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<script type="application/ld+json">${jsonLd(lang, project)}</script>`,
-    ...(lang === "ru" && !project ? [`<script>${restoreChoice}</script>`] : []),
+    `<script type="application/ld+json">${jsonLd(lang, page)}</script>`,
+    ...(lang === "ru" && !page ? [`<script>${restoreChoice}</script>`] : []),
   ].join("\n    ");
 }
