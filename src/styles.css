@@ -699,8 +699,12 @@ a:hover .arrow {
   margin-top: 20px;
 }
 
-.examples,
 .gallery {
+  display: grid;
+  gap: 36px;
+}
+
+.examples {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 28px;

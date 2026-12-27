@@ -50,8 +50,11 @@ export interface Project {
   features?: { title: Text; text: Text }[];
   /** Что изменилось для клиента. Только настоящие факты и цифры. */
   result?: Text;
-  /** Экраны проекта. Данные клиентов на них замени вымышленными. */
-  gallery?: { image: string; caption: Text }[];
+  /**
+   * Картинки проекта, у каждого языка может быть своя. На настоящих экранах замени данные
+   * клиентов вымышленными. Если это рисунок, а не снимок экрана, так и напиши в подписи.
+   */
+  gallery?: { image: Text; caption: Text }[];
   /** Отзыв клиента, опубликованный с его согласия */
   review?: { quote: Text; author: string; role: Text };
 }
@@ -65,15 +68,49 @@ export const projects: Project[] = [
     slug: "tayyn-hyzmat",
     type: { ru: "Android-приложение", tk: "Android programmasy", en: "Android app" },
     inProgress: true,
-    // TODO(Atajan): нужен скриншот. Положи его в public/projects/tayyn-hyzmat.jpg
-    // (горизонтальный, 1600×1000) и раскомментируй строку ниже. Пока стоит обложка с названием.
-    // image: "/projects/tayyn-hyzmat.jpg",
+    image: "/projects/tayyn-hyzmat.jpg",
     description: {
-      ru: "Мобильное приложение с собственным API, панелью модерации и фоновыми задачами. Интерфейс на русском, туркменском и английском.",
-      tk: "Öz API-si, moderasiýa paneli we fonda işleýän prosesleri bolan mobil programma. Interfeýsi rus, türkmen we iňlis dillerinde.",
-      en: "A mobile app with its own API, moderation panel and background workers. Russian, Turkmen and English interfaces.",
+      ru: "Такси, еда, курьер, мастер на дом и услуги для бизнеса в одном приложении. С собственным сервером и админ-панелью. Интерфейс на русском и туркменском.",
+      tk: "Taksi, nahar, kurýer, öý ussasy we iş üçin hyzmatlar bir programmada. Öz serweri we admin paneli bilen. Interfeýsi rus we türkmen dillerinde.",
+      en: "Taxi, food, courier, home repairs and business services in one app, with its own server and admin panel. Russian and Turkmen interfaces.",
     },
-    stack: ["React Native", "Expo", "NestJS", "PostgreSQL", "TypeScript"],
+    features: [
+      {
+        title: { ru: "Клиенту", tk: "Müşderä", en: "For the client" },
+        text: {
+          ru: "Выбирает услугу, видит цену до заказа и следит за выполнением. Машину такси видно на карте, к вызову мастера можно приложить фото.",
+          tk: "Hyzmaty saýlaýar, bahasyny sargytdan öň görýär we ýerine ýetirilişine gözegçilik edýär. Taksi kartada görünýär, ussa çagyranda surat goşup bolýar.",
+          en: "Picks a service, sees the price before ordering and follows progress. The taxi is shown on the map, and a photo can be added when calling a repair person.",
+        },
+      },
+      {
+        title: { ru: "Водителю и мастеру", tk: "Sürüjä we ussa", en: "For drivers and repair people" },
+        text: {
+          ru: "У каждого своё Android-приложение. Приложение водителя сохраняет действия без связи и отправляет их, когда она появляется.",
+          tk: "Her biriniň öz Android programmasy bar. Sürüjiniň programmasy aragatnaşyk ýok wagty hereketleri ýatda saklaýar we aragatnaşyk dörände iberýär.",
+          en: "Each has a separate Android app. The driver app saves actions while offline and sends them once the connection is back.",
+        },
+      },
+      {
+        title: { ru: "Диспетчеру", tk: "Dispetçere", en: "For the dispatcher" },
+        text: {
+          ru: "Веб-панель, в которой видно заказы, водителей и тарифы.",
+          tk: "Sargytlar, sürüjiler we nyrhlar görünýän web panel.",
+          en: "A web panel with orders, drivers and pricing.",
+        },
+      },
+    ],
+    gallery: [
+      {
+        image: { ru: "/projects/tayyn-hyzmat-orders.jpg" },
+        caption: {
+          ru: "Экраны приложения: заказ курьера и вызов мастера.",
+          tk: "Programmanyň ekranlary: kurýer sargyt etmek we ussa çagyrmak.",
+          en: "App screens: ordering a courier and calling a plumber.",
+        },
+      },
+    ],
+    stack: ["Kotlin", "Jetpack Compose", "NestJS", "PostgreSQL", "Next.js", "TypeScript"],
   },
   {
     title: "Асуда маршрут",
@@ -138,8 +175,69 @@ export const projects: Project[] = [
     },
     stack: [],
     image: "/projects/asuda-dunya.jpg",
-    // TODO(Atajan): главный кейс. Нужны task, features, result, gallery (экраны CRM
-    // с вымышленными данными) и review. Пример заполнения выше, у «Асуда маршрут».
+    task: {
+      ru: "Раньше компания работала в готовом сервисе для логистов, который купила. Нужна была своя система, сделанная под её работу.",
+      tk: "Öň kompaniýa logistler üçin satyn alnan taýýar hyzmatda işleýärdi. Oňa öz işine görä edilen ulgam gerekdi.",
+      en: "The company used to work in a ready-made logistics service it had bought. It needed its own system, built around its work.",
+    },
+    features: [
+      {
+        title: { ru: "CRM", tk: "CRM", en: "CRM" },
+        text: {
+          ru: "Собственная система компании, которая заменила готовый сервис.",
+          tk: "Taýýar hyzmatyň ornuny tutan, kompaniýanyň öz ulgamy.",
+          en: "The company's own system, which replaced the ready-made service.",
+        },
+      },
+      {
+        title: { ru: "Внутренний портал", tk: "Içerki portal", en: "Internal portal" },
+        text: {
+          ru: "Отдельное рабочее место для сотрудников компании.",
+          tk: "Kompaniýanyň işgärleri üçin aýratyn iş ýeri.",
+          en: "A separate workspace for the company's staff.",
+        },
+      },
+      {
+        title: { ru: "Корпоративная почта", tk: "Korporatiw poçta", en: "Corporate email" },
+        text: {
+          ru: "Рабочая почта компании для сотрудников.",
+          tk: "Işgärler üçin kompaniýanyň iş poçtasy.",
+          en: "Company email for the staff.",
+        },
+      },
+    ],
+    result: {
+      ru: "Компания перешла с готового сервиса на свою систему. Сейчас в ней работают около 20 сотрудников.",
+      tk: "Kompaniýa taýýar hyzmatdan öz ulgamyna geçdi. Häzir onda 20-ä golaý işgär işleýär.",
+      en: "The company moved from the ready-made service to its own system. About 20 employees work in it today.",
+    },
+    gallery: [
+      {
+        image: {
+          ru: "/projects/asuda-dunya-flow-ru.jpg",
+          tk: "/projects/asuda-dunya-flow-tk.jpg",
+          en: "/projects/asuda-dunya-flow-en.jpg",
+        },
+        caption: {
+          ru: "Что изменилось: вместо готового сервиса своя система.",
+          tk: "Näme üýtgedi: taýýar hyzmatyň ýerine öz ulgamy.",
+          en: "What changed: its own system instead of a ready-made service.",
+        },
+      },
+      {
+        image: {
+          ru: "/projects/asuda-dunya-board-ru.jpg",
+          tk: "/projects/asuda-dunya-board-tk.jpg",
+          en: "/projects/asuda-dunya-board-en.jpg",
+        },
+        caption: {
+          ru: "Пример доски перевозок в CRM для логистики. Это рисунок, а не снимок экрана системы, данные вымышлены.",
+          tk: "Logistika CRM-indäki gatnawlar tagtasynyň mysaly. Bu ulgamyň ekran suraty däl-de, çekilen surat, maglumatlar oýlanyp tapylan.",
+          en: "An example of a shipment board in a logistics CRM. This is a drawing, not a screenshot of the system, and the data is made up.",
+        },
+      },
+    ],
+    // TODO(Atajan): замени рисунок доски настоящими экранами CRM и добавь review, когда будет отзыв.
     links: [{ label: "asudadunya.com", url: "https://asudadunya.com" }],
   },
   {
@@ -174,10 +272,10 @@ export const projects: Project[] = [
     },
     stack: ["NestJS", "Next.js", "PostgreSQL", "Redis", "Docker"],
     // TODO(Atajan): нужен скриншот бота или админки: public/projects/atajan-labs.jpg,
-    // потом раскомментируй строку ниже. labs.atajan.org сейчас открывает только вход,
-    // поэтому обложка-заглушка ссылкой не сделана; можно дать ссылку на бота или демо.
+    // потом раскомментируй строку ниже.
     // image: "/projects/atajan-labs.jpg",
-    links: [{ label: "labs.atajan.org", url: "https://labs.atajan.org" }],
+    // Ссылка убрана: 27.12.2026 labs.atajan.org не открывался. Когда заработает, верни:
+    // links: [{ label: "labs.atajan.org", url: "https://labs.atajan.org" }],
   },
 
   /* ШАБЛОН: скопируй, убери /* и *\/ вокруг, заполни.

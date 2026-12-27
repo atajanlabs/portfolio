@@ -183,8 +183,8 @@ function CaseDetails({ project, lang }: { project: Project; lang: Lang }) {
         <Detail title={t.galleryTitle}>
           <div className="gallery">
             {gallery.map(({ image, caption }) => (
-              <figure key={image}>
-                <img src={asset(image)} alt="" loading="lazy" decoding="async" />
+              <figure key={image.ru}>
+                <img src={asset(pick(image, lang))} alt="" loading="lazy" decoding="async" />
                 <figcaption className="muted">{pick(caption, lang)}</figcaption>
               </figure>
             ))}
