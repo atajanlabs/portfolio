@@ -58,6 +58,24 @@ export function projectFromPath(pathname: string): Project | undefined {
 
 export const projects: Project[] = [
   {
+    title: "Shop",
+    slug: "shop",
+    type: {
+      ru: "Платформа интернет-магазинов",
+      tk: "Onlaýn dükanlar platformasy",
+      en: "Online store platform",
+    },
+    inProgress: true,
+    image: "/projects/shop.jpg",
+    description: {
+      ru: "Платформа, где продавец одежды или косметики сам открывает интернет-магазин с телефона: товары, остатки, заказы и QR-код. Витрина на туркменском и русском, цены в манатах, оплата при получении. Для неё я сделал и рекламный сайт с 3D-прокруткой.",
+      tk: "Egin-eşik ýa-da kosmetika satyjysynyň telefondan özi onlaýn dükan açyp bilýän platformasy: harytlar, galyndy, sargytlar we QR-kod. Dükan türkmen we rus dillerinde, bahalar manatda, töleg alanda. Onuň üçin 3D aýlanýan mahabat saýtyny hem döretdim.",
+      en: "A platform where clothing and cosmetics sellers open their own online store from a phone: products, stock, orders and a QR code. Storefronts in Turkmen and Russian, prices in manat, payment on delivery. I also built its promo site with 3D scrolling.",
+    },
+    stack: ["Next.js", "NestJS", "PostgreSQL", "TypeScript", "Three.js"],
+    links: [{ label: "shop.atajan.org", url: "https://shop.atajan.org" }],
+  },
+  {
     title: "Tayyn Hyzmat",
     slug: "tayyn-hyzmat",
     type: { ru: "Android-приложение", tk: "Android programmasy", en: "Android app" },
