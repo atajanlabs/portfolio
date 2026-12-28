@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App";
-import { projectFromPath } from "./projects";
+import { startAnalytics } from "./analytics";
+import { pageFromPath } from "./pages";
 import { langFromPath } from "./site";
 import "./styles.css";
 
@@ -10,7 +11,7 @@ const app = (
   <StrictMode>
     <App
       initialLang={langFromPath(window.location.pathname)}
-      project={projectFromPath(window.location.pathname)}
+      page={pageFromPath(window.location.pathname)}
     />
   </StrictMode>
 );
@@ -18,3 +19,5 @@ const app = (
 // В сборке HTML уже готов (scripts/prerender.mjs), в npm run dev страница пустая.
 if (root.firstElementChild) hydrateRoot(root, app);
 else createRoot(root).render(app);
+
+startAnalytics();

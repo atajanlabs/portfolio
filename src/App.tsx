@@ -1,11 +1,14 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import Orbit from "./Orbit";
-import { pagePath, pick, projects, type Project } from "./projects";
+import { pagePath, type Page } from "./pages";
+import { pick, projects, type Project } from "./projects";
 import { pageSeo } from "./seo";
+import { servicesForOffer, services, type Service } from "./services";
 import {
   copy,
   langLabel,
   langPath,
+  metrikaId,
   offerPrices,
   profile,
   USD_TO_TMT,
@@ -121,7 +124,7 @@ function ProjectRow({
           )}
         </div>
         <h3>
-          <a href={pagePath(lang, project)}>{project.title}</a>
+          <a href={pagePath(lang, { project })}>{project.title}</a>
         </h3>
         <p>{pick(project.description, lang)}</p>
         {project.stack.length > 0 && (
@@ -132,7 +135,7 @@ function ProjectRow({
           </ul>
         )}
         <div className="project-links">
-          <a href={pagePath(lang, project)}>{t.projectPage}</a>
+          <a href={pagePath(lang, { project })}>{t.projectPage}</a>
           <ExternalLinks project={project} />
         </div>
       </div>
@@ -146,6 +149,177 @@ function ExternalLinks({ project }: { project: Project }) {
       {link.label} <Arrow />
     </a>
   ));
+}
+
+/** Подробный кейс: показываются только заполненные блоки. */
+function CaseDetails({ project, lang }: { project: Project; lang: Lang }) {
+  const t = copy[lang];
+  const { task, features, result, gallery, review } = project;
+  return (
+    <>
+      {task && (
+        <Detail title={t.taskTitle}>
+          <p className="detail-text">{pick(task, lang)}</p>
+        </Detail>
+      )}
+      {features && (
+        <Detail title={t.featuresTitle}>
+          <ul className="detail-list">
+            {features.map((feature) => (
+              <li key={feature.title.ru}>
+                <h3>{pick(feature.title, lang)}</h3>
+                <p>{pick(feature.text, lang)}</p>
+              </li>
+            ))}
+          </ul>
+        </Detail>
+      )}
+      {result && (
+        <Detail title={t.resultTitle}>
+          <p className="detail-text">{pick(result, lang)}</p>
+        </Detail>
+      )}
+      {gallery && (
+        <Detail title={t.galleryTitle}>
+          <div className="gallery">
+            {gallery.map(({ image, caption }) => (
+              <figure key={image.ru}>
+                <img src={asset(pick(image, lang))} alt="" loading="lazy" decoding="async" />
+                <figcaption className="muted">{pick(caption, lang)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </Detail>
+      )}
+      {review && (
+        <Detail title={t.reviewTitle}>
+          <blockquote className="review">
+            <p className="detail-text">{pick(review.quote, lang)}</p>
+            <footer className="muted">
+              {review.author}, {pick(review.role, lang)}
+            </footer>
+          </blockquote>
+        </Detail>
+      )}
+    </>
+  );
+}
+
+function Detail({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="detail">
+      <h2>{title}</h2>
+      <div>{children}</div>
+    </section>
+  );
+}
+
+/** Содержимое страницы /services/<slug>/. Контакты под ним общие с главной. */
+function ServicePage({ service, lang }: { service: Service; lang: Lang }) {
+  const t = copy[lang];
+  const text = service.text[lang];
+  const examples = projects.filter((project) => service.examples.includes(project.slug));
+  const message = encodeURIComponent(`${t.askText} ${text.title}`);
+  return (
+    <>
+      <article className="section project-page">
+        <a className="back mono" href={`${langPath[lang]}#services`}>
+          ← {t.allServices}
+        </a>
+        <h1 className="section-title">{text.title}</h1>
+        <p className="about-text service-lead">{text.lead}</p>
+        <div className="actions">
+          <a
+            className="button primary"
+            href={`${profile.whatsapp}?text=${message}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t.askWhatsApp}
+          </a>
+          <a className="button" href={profile.telegram} target="_blank" rel="noreferrer">
+            {t.askTelegram}
+          </a>
+        </div>
+
+        <Detail title={t.pricesTitle}>
+          <ul className="detail-list">
+            {t.offers
+              .filter((offer) => service.offers.includes(offer.id))
+              .map((offer) => (
+                <li key={offer.id}>
+                  <div className="price-row">
+                    <h3>{offer.title}</h3>
+                    <strong>{formatPrice(offer.id, lang) ?? t.priceEmpty}</strong>
+                  </div>
+                  <p>{offer.text}</p>
+                  <ul className="chips mono">
+                    {offer.includes.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+          </ul>
+        </Detail>
+        <Detail title={t.fitsTitle}>
+          <ul className="bullets">
+            {text.fits.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </Detail>
+        <Detail title={t.examplesTitle}>
+          <div className="examples">
+            {examples.map((project) => (
+              <a key={project.slug} href={pagePath(lang, { project })}>
+                <div className="project-media">
+                  <Cover project={project} lang={lang} />
+                </div>
+                <h3>{project.title}</h3>
+                <p className="muted">
+                  {pick(project.type, lang)}
+                  {project.inProgress && ` · ${t.inProgress}`}
+                </p>
+              </a>
+            ))}
+          </div>
+        </Detail>
+        <Detail title={t.prepareTitle}>
+          <ul className="bullets">
+            {text.prepare.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <p className="muted detail-note">{t.prepareNote}</p>
+        </Detail>
+        <Detail title={t.faqTitle}>
+          <ul className="detail-list">
+            {text.faq.map(({ q, a }) => (
+              <li key={q}>
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </li>
+            ))}
+          </ul>
+        </Detail>
+      </article>
+      <nav className="section other-work" aria-label={t.otherServices}>
+        <p className="label mono">// {t.otherServices}</p>
+        <ul>
+          {services
+            .filter((other) => other !== service)
+            .map((other) => (
+              <li key={other.slug}>
+                <a href={pagePath(lang, { service: other })}>
+                  <strong>{other.text[lang].title}</strong>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </nav>
+    </>
+  );
 }
 
 /** Содержимое страницы /projects/<slug>/. Контакты под ним общие с главной. */
@@ -187,6 +361,7 @@ function ProjectPage({ project, lang }: { project: Project; lang: Lang }) {
             )}
           </div>
         </div>
+        <CaseDetails project={project} lang={lang} />
       </article>
       <nav className="section other-work" aria-label={t.otherWork}>
         <p className="label mono">// {t.otherWork}</p>
@@ -195,7 +370,7 @@ function ProjectPage({ project, lang }: { project: Project; lang: Lang }) {
             .filter((other) => other !== project)
             .map((other) => (
               <li key={other.slug}>
-                <a href={pagePath(lang, other)}>
+                <a href={pagePath(lang, { project: other })}>
                   <strong>{other.title}</strong>
                   <span className="mono muted">{pick(other.type, lang)}</span>
                 </a>
@@ -271,28 +446,38 @@ function Home({ lang }: { lang: Lang }) {
           {t.servicesLead}
         </p>
         <ul className="offers">
-          {t.offers.map((offer, i) => (
-            <li key={offer.id} className="offer" data-reveal>
-              <span className="mono accent">{pad(i + 1)}</span>
-              <h3>{offer.title}</h3>
-              <p>{offer.text}</p>
-              <ul className="chips mono">
-                {offer.includes.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <dl className="offer-terms">
-                <div>
-                  <dt className="mono">{t.priceLabel}</dt>
-                  <dd>{formatPrice(offer.id, lang) ?? t.priceEmpty}</dd>
+          {t.offers.map((offer, i) => {
+            const pages = servicesForOffer(offer.id);
+            return (
+              <li key={offer.id} className="offer" data-reveal>
+                <span className="mono accent">{pad(i + 1)}</span>
+                <h3>{offer.title}</h3>
+                <p>{offer.text}</p>
+                <ul className="chips mono">
+                  {offer.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <dl className="offer-terms">
+                  <div>
+                    <dt className="mono">{t.priceLabel}</dt>
+                    <dd>{formatPrice(offer.id, lang) ?? t.priceEmpty}</dd>
+                  </div>
+                  <div>
+                    <dt className="mono">{t.timeLabel}</dt>
+                    <dd>{formatTime(offer.id, lang) ?? t.timeEmpty}</dd>
+                  </div>
+                </dl>
+                <div className="project-links">
+                  {pages.map((service) => (
+                    <a key={service.slug} href={pagePath(lang, { service })}>
+                      {pages.length > 1 ? service.text[lang].title : t.servicePage}
+                    </a>
+                  ))}
                 </div>
-                <div>
-                  <dt className="mono">{t.timeLabel}</dt>
-                  <dd>{formatTime(offer.id, lang) ?? t.timeEmpty}</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
 
         <p className="label mono process-label" data-reveal>
@@ -340,27 +525,27 @@ function Home({ lang }: { lang: Lang }) {
   );
 }
 
-/** Без project это главная, с project страница этого проекта. */
-export default function App({ initialLang, project }: { initialLang: Lang; project?: Project }) {
+/** Без page это главная. */
+export default function App({ initialLang, page }: { initialLang: Lang; page?: Page }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const t = copy[lang];
-  // Разделы главной: на странице проекта ссылки на них ведут обратно на главную.
-  const home = project ? langPath[lang] : "";
+  // Разделы главной: на других страницах ссылки на них ведут обратно на главную.
+  const home = page ? langPath[lang] : "";
   const [emailUser, emailDomain] = profile.email.split("@");
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = pageSeo(lang, project).title;
-  }, [lang, project]);
+    document.title = pageSeo(lang, page).title;
+  }, [lang, page]);
 
   function chooseLang(event: MouseEvent, code: Lang) {
     // Открыть в новой вкладке: пусть сработает обычная ссылка.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     setLang(code);
-    window.history.replaceState(null, "", pagePath(code, project) + window.location.hash);
+    window.history.replaceState(null, "", pagePath(code, page) + window.location.hash);
     try {
       localStorage.setItem(LANG_KEY, code);
     } catch {
@@ -408,7 +593,7 @@ export default function App({ initialLang, project }: { initialLang: Lang; proje
 
   return (
     <>
-      <a className="skip" href={project ? "#top" : "#work"}>
+      <a className="skip" href={page ? "#top" : "#work"}>
         Skip to content
       </a>
       <header className={scrolled ? "topbar is-scrolled" : "topbar"}>
@@ -425,7 +610,7 @@ export default function App({ initialLang, project }: { initialLang: Lang; proje
           {(["ru", "tk", "en"] as const).map((code) => (
             <a
               key={code}
-              href={pagePath(code, project)}
+              href={pagePath(code, page)}
               hrefLang={code}
               lang={code}
               aria-current={lang === code ? "true" : undefined}
@@ -438,7 +623,13 @@ export default function App({ initialLang, project }: { initialLang: Lang; proje
       </header>
 
       <main id="top">
-        {project ? <ProjectPage project={project} lang={lang} /> : <Home lang={lang} />}
+        {!page ? (
+          <Home lang={lang} />
+        ) : "service" in page ? (
+          <ServicePage service={page.service} lang={lang} />
+        ) : (
+          <ProjectPage project={page.project} lang={lang} />
+        )}
 
         <section id="contact" className="section contact">
           <p className="label mono" data-reveal>
@@ -483,6 +674,7 @@ export default function App({ initialLang, project }: { initialLang: Lang; proje
         <span suppressHydrationWarning>
           © {new Date().getFullYear()} {t.fullName}
         </span>
+        {metrikaId && <span>{t.analyticsNote}</span>}
         <a href={profile.source} target="_blank" rel="noreferrer">
           {t.source} <Arrow />
         </a>
